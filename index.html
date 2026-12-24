@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تطبيق التعلية الصوتية - لجنة 2522</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #1b8a5a;
+      --danger: #b91c1c;
+      --border: #d4dce6;
+      --text: #14202b;
+      --muted: #5a6a7a;
+    }
+    * { box-sizing: border-box; font-family: "Tahoma", "Arial", sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 16px 18px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .header h1 { margin: 0; font-size: 19px; }
+    .header small { opacity: 0.9; font-size: 12px; }
+    .badge {
+      background: rgba(255,255,255,0.18);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: bold; }
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fcfdff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-light { background: #e8eef5; color: var(--text); }
+    .btn-mic.listening { background: #dc2626; color: #fff; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
+    .status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 10px;
+      align-items: start;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fafcff;
+    }
+    .num {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      text-align: center;
+      padding: 6px 0;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .item-text { font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+    .item-btns { display: flex; gap: 5px; }
+    .item-btns button { padding: 6px 9px; font-size: 12px; }
+    .closing-box {
+      margin-top: 12px;
+      border: 2px dashed var(--accent);
+      background: #f2fbf6;
+      border-radius: 12px;
+      padding: 14px;
+      display: none;
+    }
+    .closing-box.active { display: block; }
+    .sig-line {
+      margin-top: 14px;
+      font-weight: bold;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .sig-space {
+      flex: 1;
+      border-bottom: 1.5px solid #222;
+      height: 36px;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .gallery img {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>نظام التعلية الصوتية - لجنة 2522</h1>
+        <small>تسجيل صوتي عربي • ترقيم تلقائي • تصدير صور PNG للطباعة</small>
+      </div>
+      <div class="badge" id="draftBadge">محفوظ محليًا</div>
+    </div>
+
+    <!-- 1. بيانات الملف -->
+    <div class="card no-print">
+      <h2>1. بيانات الملف الأولية</h2>
+      <div class="grid">
+        <div>
+          <label for="fileName">اسم الملف / الموقع</label>
+          <input id="fileName" placeholder="مثال: برج رقم 3" />
+        </div>
+        <div>
+          <label for="ownerName">صاحب الملف</label>
+          <input id="ownerName" placeholder="مثال: محمد صلاح رجب" />
+        </div>
+        <div>
+          <label for="fileNumber">رقم الملف</label>
+          <input id="fileNumber" placeholder="مثال: 124" />
+        </div>
+        <div>
+          <label for="regionName">المنطقة</label>
+          <input id="regionName" placeholder="مثال: الإبراهيمية" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. الإدخال الصوتي والسطور -->
+    <div class="card no-print">
+      <h2>2. تسجيل السطر رقم <span id="nextLineNum">1</span></h2>
+      <textarea id="lineInput" placeholder="انطق السطر أو اكتبه هنا... (مثال: مكاتبة من الشؤون المالية للشؤون القانونية بتاريخ...)"></textarea>
+      <div class="row-actions">
+        <button class="btn-light btn-mic" id="micBtn" type="button">🎤 تسجيل صوتي</button>
+        <button class="btn-accent" id="okBtn" type="button">✅ موافق / حفظ السطر</button>
+        <button class="btn-primary" id="finishBtn" type="button">🔒 تمت التعلية</button>
+        <button class="btn-light" id="clearDraftBtn" type="button">🗑️ ملف جديد</button>
+      </div>
+      <div class="status" id="statusText">نطق عبارة "تمت التعلية" يغلق الترقيم ويضيف نص اللجنة تلقائيًا.</div>
+    </div>
+
+    <!-- 3. معاينة السطور والإغلاق -->
+    <div class="card">
+      <h2>3. بنود التعلية</h2>
+      <div class="items-list" id="itemsList"></div>
+
+      <div class="closing-box" id="closingBox">
+        <div id="closingText" style="font-weight:bold; line-height:1.7;">
+          تمت التعلية بواسطة اللجنة 2522 لسنة 2025 بما احتواه الأرشيف من مستندات متعلقة بهذا الملف دون أدنى مسؤولية على أعضاء اللجنة.
+        </div>
+        <div class="sig-line">
+          <span>توقيع:</span>
+          <div class="sig-space"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. التصدير والطباعة -->
+    <div class="card no-print">
+      <h2>4. الطباعة والتصدير (صور PNG / PDF)</h2>
+      <div class="row-actions">
+        <button class="btn-primary" id="exportPngBtn" type="button">🖼️ تحويل وتنزيل صور (PNG)</button>
+        <button class="btn-accent" id="shareImagesBtn" type="button">📤 مشاركة الصور</button>
+        <button class="btn-light" id="exportPdfBtn" type="button">📄 تصدير PDF</button>
+        <button class="btn-light" onclick="window.print()" type="button">🖨️ طباعة مباشرة</button>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "taalia_2522_draft_v1";
+    const CLOSING_SENTENCE = "تمت التعلية بواسطة اللجنة 2522 لسنة 2025 بما احتواه الأرشيف من مستندات متعلقة بهذا الملف دون أدنى مسؤولية على أعضاء اللجنة.";
+
+    let state = {
+      fileName: "",
+      ownerName: "",
+      fileNumber: "",
+      regionName: "",
+      lines: [],
+      finished: false,
+      editingIndex: null
+    };
+
+    let generatedBlobs = [];
+
+    const els = {
+      fileName: document.getElementById("fileName"),
+      ownerName: document.getElementById("ownerName"),
+      fileNumber: document.getElementById("fileNumber"),
+      regionName: document.getElementById("regionName"),
+      lineInput: document.getElementById("lineInput"),
+      nextLineNum: document.getElementById("nextLineNum"),
+      itemsList: document.getElementById("itemsList"),
+      closingBox: document.getElementById("closingBox"),
+      statusText: document.getElementById("statusText"),
+      micBtn: document.getElementById("micBtn"),
+      okBtn: document.getElementById("okBtn"),
+      finishBtn: document.getElementById("finishBtn"),
+      clearDraftBtn: document.getElementById("clearDraftBtn"),
+      exportPngBtn: document.getElementById("exportPngBtn"),
+      shareImagesBtn: document.getElementById("shareImagesBtn"),
+      exportPdfBtn: document.getElementById("exportPdfBtn"),
+      gallery: document.getElementById("gallery")
+    };
+
+    function saveState() {
+      state.fileName = els.fileName.value.trim();
+      state.ownerName = els.ownerName.value.trim();
+      state.fileNumber = els.fileNumber.value.trim();
+      state.regionName = els.regionName.value.trim();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        state = { ...state, ...JSON.parse(raw) };
+        els.fileName.value = state.fileName || "";
+        els.ownerName.value = state.ownerName || "";
+        els.fileNumber.value = state.fileNumber || "";
+        els.regionName.value = state.regionName || "";
+      } catch (_) {}
+    }
+
+    function render() {
+      els.nextLineNum.textContent = state.editingIndex !== null
+        ? `${state.editingIndex + 1} (تعديل)`
+        : state.lines.length + 1;
+
+      els.itemsList.innerHTML = "";
+      state.lines.forEach((txt, idx) => {
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <div class="num">${idx + 1}</div>
+          <div class="item-text"></div>
+          <div class="item-btns no-print">
+            <button class="btn-light" data-edit="${idx}">تعديل</button>
+            <button class="btn-danger" data-del="${idx}">حذف</button>
+          </div>
+        `;
+        row.querySelector(".item-text").textContent = txt;
+        els.itemsList.appendChild(row);
+      });
+
+      els.closingBox.classList.toggle("active", Boolean(state.finished));
+      els.okBtn.textContent = state.editingIndex !== null ? "💾 حفظ التعديل" : "✅ موافق / حفظ السطر";
+    }
+
+    function finishTaalia() {
+      state.finished = true;
+      state.editingIndex = null;
+      saveState();
+      render();
+      els.statusText.textContent = "تم إغلاق التعلية وإضافة نص اللجنة 2522 وخانة التوقيع.";
+    }
+
+    function addOrSaveLine() {
+      const raw = els.lineInput.value.trim();
+      if (!raw) return;
+
+      if (/تمت\s*التعلية/.test(raw)) {
+        const cleaned = raw.replace(/تمت\s*التعلية.*/g, "").trim();
+        if (cleaned) state.lines.push(cleaned);
+        els.lineInput.value = "";
+        finishTaalia();
+        return;
+      }
+
+      if (state.editingIndex !== null) {
+        state.lines[state.editingIndex] = raw;
+        state.editingIndex = null;
+      } else {
+        state.lines.push(raw);
+      }
+      els.lineInput.value = "";
+      saveState();
+      render();
+      els.lineInput.focus();
+    }
+
+    els.okBtn.addEventListener("click", addOrSaveLine);
+    els.finishBtn.addEventListener("click", finishTaalia);
+
+    els.itemsList.addEventListener("click", (e) => {
+      const editIdx = e.target.dataset.edit;
+      const delIdx = e.target.dataset.del;
+      if (editIdx !== undefined) {
+        const i = Number(editIdx);
+        state.editingIndex = i;
+        els.lineInput.value = state.lines[i];
+        render();
+        els.lineInput.focus();
+      } else if (delIdx !== undefined) {
+        const i = Number(delIdx);
+        state.lines.splice(i, 1);
+        if (state.editingIndex === i) state.editingIndex = null;
+        saveState();
+        render();
+      }
+    });
+
+    ["fileName", "ownerName", "fileNumber", "regionName"].forEach((k) => {
+      els[k].addEventListener("input", saveState);
+    });
+
+    els.clearDraftBtn.addEventListener("click", () => {
+      if (!confirm("بدء ملف تعلية جديد ومسح الحالي؟")) return;
+      state = { fileName: "", ownerName: "", fileNumber: "", regionName: "", lines: [], finished: false, editingIndex: null };
+      els.fileName.value = els.ownerName.value = els.fileNumber.value = els.regionName.value = els.lineInput.value = "";
+      els.gallery.innerHTML = "";
+      generatedBlobs = [];
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    });
+
+    // Speech Recognition (عربي)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "ar-EG";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        els.lineInput.value = transcript.trim();
+        if (/تمت\s*التعلية/.test(transcript)) {
+          addOrSaveLine();
+        }
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        els.micBtn.classList.remove("listening");
+        els.micBtn.textContent = "🎤 تسجيل صوتي";
+        els.statusText.textContent = "راجع النص ثم اضغط (موافق / حفظ السطر).";
+      };
+
+      recognition.onerror = (ev) => {
+        els.statusText.textContent = "تعذر التقاط الصوت: " + ev.error;
+      };
+
+      els.micBtn.addEventListener("click", () => {
+        if (isListening) {
+          recognition.stop();
+        } else {
+          isListening = true;
+          els.micBtn.classList.add("listening");
+          els.micBtn.textContent = "⏹️ إيقاف التسجيل";
+          els.statusText.textContent = "جاري الاستماع...";
+          recognition.start();
+        }
+      });
+    } else {
+      els.micBtn.disabled = true;
+      els.statusText.textContent = "المتصفح لا يدعم SpeechRecognition؛ استخدم الكتابة أو WebView يدعم الصوت.";
+    }
+
+    // رسم صفحات A4 عالية الدقة وتحويلها لصور PNG
+    function wrapText(ctx, text, maxWidth) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let current = "";
+      for (const w of words) {
+        const test = current ? current + " " + w : w;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = w;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    async function buildPageImages() {
+      saveState();
+      const W = 1240; // A4 @ ~150 DPI
+      const H = 1754;
+      const pad = 64;
+      const pages = [];
+
+      const makeCanvas = (pageNum) => {
+        const c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext("2d");
+        ctx.direction = "rtl";
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+
+        // Header
+        ctx.fillStyle = "#0f4c81";
+        ctx.fillRect(pad, pad, W - pad * 2, 110);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 34px Tahoma, Arial";
+        ctx.fillText("محضر تعلية مستندات - لجنة 2522", W - pad - 24, pad + 52);
+        ctx.font = "22px Tahoma, Arial";
+        ctx.fillText(`صفحة ${pageNum}`, pad + 24, pad + 52);
+
+        // File Info
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(pad, pad + 125, W - pad * 2, 110);
+        ctx.fillStyle = "#111827";
+        ctx.font = "bold 24px Tahoma, Arial";
+        ctx.fillText(`اسم الملف: ${state.fileName || "-"}   |   صاحب الملف: ${state.ownerName || "-"}`, W - pad - 20, pad + 170);
+        ctx.fillText(`رقم الملف: ${state.fileNumber || "-"}   |   المنطقة: ${state.regionName || "-"}`, W - pad - 20, pad + 214);
+
+        return { c, ctx, y: pad + 275 };
+      };
+
+      let pageNum = 1;
+      let page = makeCanvas(pageNum);
+      const bottomLimit = H - pad - 250;
+
+      for (let i = 0; i < state.lines.length; i++) {
+        page.ctx.font = "25px Tahoma, Arial";
+        const wrapped = wrapText(page.ctx, `${i + 1} - ${state.lines[i]}`, W - pad * 2 - 20);
+        const blockH = wrapped.length * 38 + 18;
+
+        if (page.y + blockH > bottomLimit) {
+          pages.push(page.c);
+          pageNum++;
+          page = makeCanvas(pageNum);
+        }
+
+        page.ctx.fillStyle = "#0f2942";
+        wrapped.forEach((line, li) => {
+          page.ctx.fillText(line, W - pad - 10, page.y + li * 38);
+        });
+        page.y += blockH;
+      }
+
+      // Closing + Signature
+      if (state.finished) {
+        if (page.y + 210 > H - pad) {
+          pages.push(page.c);
+          pageNum++;
+          page = makeCanvas(pageNum);
+        }
+        page.ctx.strokeStyle = "#0f4c81";
+        page.ctx.lineWidth = 2;
+        page.ctx.strokeRect(pad, page.y + 10, W - pad * 2, 190);
+        page.ctx.fillStyle = "#0f2942";
+        page.ctx.font = "bold 25px Tahoma, Arial";
+        const closingLines = wrapText(page.ctx, CLOSING_SENTENCE, W - pad * 2 - 36);
+        closingLines.forEach((l, idx) => page.ctx.fillText(l, W - pad - 18, page.y + 52 + idx * 36));
+        page.ctx.fillText("توقيع: ________________________________________", W - pad - 18, page.y + 168);
+      }
+
+      pages.push(page.c);
+
+      els.gallery.innerHTML = "";
+      generatedBlobs = [];
+
+      for (let i = 0; i < pages.length; i++) {
+        const blob = await new Promise((res) => pages[i].toBlob(res, "image/png"));
+        const fileName = `تعلية_${state.fileNumber || "ملف"}_ص${i + 1}.png`;
+        generatedBlobs.push({ blob, fileName });
+
+        const url = URL.createObjectURL(blob);
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = fileName;
+        els.gallery.appendChild(img);
+      }
+      return generatedBlobs;
+    }
+
+    els.exportPngBtn.addEventListener("click", async () => {
+      const imgs = await buildPageImages();
+      imgs.forEach(({ blob, fileName }) => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = fileName;
+        a.click();
+      });
+      els.statusText.textContent = `تم توليد وتنزيل ${imgs.length} صورة PNG جاهزة للطباعة.`;
+    });
+
+    els.shareImagesBtn.addEventListener("click", async () => {
+      const imgs = generatedBlobs.length ? generatedBlobs : await buildPageImages();
+      const files = imgs.map(({ blob, fileName }) => new File([blob], fileName, { type: "image/png" }));
+      if (navigator.canShare && navigator.canShare({ files })) {
+        await navigator.share({ files, title: `تعلية لجنة 2522 - ${state.fileName || ""}` });
+      } else {
+        els.statusText.textContent = "المشاركة المباشرة غير مدعومة هنا؛ تم عرض الصور بالأسفل لحفظها أو طباعتها.";
+      }
+    });
+
+    els.exportPdfBtn.addEventListener("click", async () => {
+      const imgs = generatedBlobs.length ? generatedBlobs : await buildPageImages();
+      // تجميع الصور في ملف PDF بسيط بدون مكتبات خارجية صعب مع العربي، الأفضل طباعة الصور أو فتح نافذة طباعة للصور
+      const win = window.open("", "_blank");
+      const imgTags = imgs.map(({ blob }) => `<img src="${URL.createObjectURL(blob)}" style="width:100%;page-break-after:always;" />`).join("");
+      win.document.write(`<html><body style="margin:0">${imgTags}<script>window.onload=()=>window.print();<\/script></body></html>`);
+      win.document.close();
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
