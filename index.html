@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تعلية لجنة ٢٥٢٢ — جهاز حماية أملاك الدولة</title>
+  <title>تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥ - اعضاء اللجنة</title>
   <style>
     :root {
-      --bg: #f3f5f8;
+      --bg: #eef2f5;
       --card: #ffffff;
       --ink: #111827;
       --muted: #4b5563;
-      --line: #d1d5db;
+      --line: #cbd5e1;
       --accent: #0f3d2e;
-      --accent-2: #1f6f54;
+      --accent-2: #1c644d;
+      --danger: #991b1b;
     }
     * { box-sizing: border-box; }
     body {
@@ -26,7 +27,7 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 50;
+      z-index: 60;
       overflow: hidden;
       opacity: 0.04;
     }
@@ -39,12 +40,12 @@
       transform: rotate(-32deg);
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 54px 40px;
+      gap: 56px 40px;
       align-content: center;
       justify-items: center;
     }
     .watermark-text {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 300;
       letter-spacing: 0.4px;
       color: #111827;
@@ -54,40 +55,43 @@
     .wrap {
       position: relative;
       z-index: 2;
-      max-width: 920px;
-      margin: 20px auto;
-      padding: 0 14px 40px;
+      max-width: 960px;
+      margin: 18px auto;
+      padding: 0 12px 44px;
     }
-    .panel {
+    .card {
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.04);
     }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 20px;
-      color: var(--accent);
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-    .sub {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 13px;
+    h1 { margin: 0; font-size: 20px; color: var(--accent); }
+    h2 { margin: 0 0 10px; font-size: 16px; color: var(--accent); }
+    .badge {
+      background: #e2e8f0;
+      color: #1f2937;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
     }
+    .badge.live { background: #fee2e2; color: var(--danger); }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    input, textarea, select {
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    input, textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--line);
@@ -103,88 +107,84 @@
       unicode-bidi: isolate;
       font-variant-numeric: tabular-nums;
     }
-    textarea {
-      min-height: 150px;
-      resize: vertical;
-    }
-    .row-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
+    textarea { min-height: 110px; resize: vertical; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     button {
       border: 0;
       border-radius: 8px;
       padding: 10px 14px;
       font-family: inherit;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       background: var(--accent);
       color: #fff;
     }
-    button.secondary { background: var(--accent-2); }
-    button.ghost {
-      background: #e5e7eb;
-      color: var(--ink);
-    }
-    button.voice.recording { background: #991b1b; }
+    button.sec { background: var(--accent-2); }
+    button.warn { background: var(--danger); }
+    button.ghost { background: #e5e7eb; color: #111827; }
+    .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+    .status { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--accent); min-height: 20px; }
 
-    /* ورقة المعاينة والطباعة */
+    .lines-editor { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .line-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .line-row span { flex: 1; font-size: 14px; }
+    .line-row button { padding: 4px 10px; font-size: 12px; }
+
     .sheet {
       position: relative;
       background: #fff;
-      border: 1px solid #9ca3af;
+      border: 1px solid #94a3b8;
       border-radius: 6px;
-      padding: 28px 32px;
+      padding: 26px 30px;
       overflow: hidden;
     }
-    .sheet-header {
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 2px solid var(--accent);
-      padding-bottom: 10px;
-      margin-bottom: 18px;
-      font-size: 14px;
+    .sheet-title {
+      text-align: center;
+      font-size: 18px;
       font-weight: 700;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
     }
-    .meta-line {
+    .sheet-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 18px;
-      margin-bottom: 14px;
+      justify-content: space-between;
+      gap: 12px;
       font-size: 15px;
+      margin-bottom: 14px;
     }
-    .lines-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
+    .sheet-lines { list-style: none; margin: 0; padding: 0; }
+    .sheet-lines li { font-size: 16px; margin-bottom: 8px; }
+    .closing-box {
+      margin-top: 22px;
+      border-top: 1px dashed var(--line);
+      padding-top: 12px;
+      font-size: 14.5px;
     }
-    .lines-list li {
-      margin-bottom: 8px;
-      font-size: 16px;
-    }
-    .sheet-footer {
-      margin-top: 28px;
+    .sig-row {
+      margin-top: 18px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
-      border-top: 1px dashed var(--line);
-      padding-top: 14px;
-      font-size: 14px;
+      font-size: 14.5px;
+      font-weight: 700;
     }
-    .status {
-      margin-top: 8px;
-      font-size: 13px;
-      color: var(--accent);
-      min-height: 20px;
-    }
+    .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .thumbs img { max-width: 180px; border: 1px solid var(--line); border-radius: 6px; }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff; }
       .wrap { margin: 0; padding: 0; max-width: none; }
-      .sheet { border: 0; padding: 14mm; }
+      .sheet { border: 0; padding: 12mm; }
     }
   </style>
 </head>
@@ -194,189 +194,354 @@
   </div>
 
   <div class="wrap">
-    <div class="panel no-print">
-      <h1>تعلية لجنة ٢٥٢٢</h1>
-      <p class="sub">لجنة تعلية جهاز حماية أملاك الدولة بالقرار رقم ٢٥٢٢ لسنة ٢٠٢٥</p>
-
-      <div class="grid">
-        <div>
-          <label for="fileNo">رقم الملف (إدخال من اليسار لليمين)</label>
-          <div style="display:flex; gap:6px;">
-            <input id="fileNo" class="ltr-num" type="text" inputmode="numeric" placeholder="مثال: 455835" />
-            <button type="button" class="voice ghost" id="voiceFileBtn" title="إملاء رقم الملف صوتيًا">🎤</button>
-          </div>
-        </div>
-        <div>
-          <label for="ownerName">صاحب الملف / الجهة</label>
-          <input id="ownerName" type="text" placeholder="اكتب اسم صاحب الملف" />
-        </div>
-        <div>
-          <label for="docDate">التاريخ</label>
-          <input id="docDate" type="text" />
-        </div>
+    <div class="card no-print">
+      <div class="topbar">
+        <h1>تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥ - اعضاء اللجنة</h1>
+        <span class="badge" id="micBadge">الميكروفون: متوقف</span>
       </div>
-
-      <div style="margin-top:12px;">
-        <label for="notesInput">بنود التعلية (كل سطر يُرقّم تلقائيًا بالعربية)</label>
-        <textarea id="notesInput" placeholder="اكتب البنود، سطر لكل بند..."></textarea>
-      </div>
-
-      <div class="row-actions">
-        <button type="button" class="voice" id="voiceNotesBtn">🎤 إملاء صوتي للبنود</button>
-        <button type="button" class="secondary" id="exportPngBtn">حفظ PNG</button>
-        <button type="button" class="secondary" id="exportPdfBtn">حفظ PDF</button>
-        <button type="button" class="secondary" id="exportDocBtn">حفظ Word</button>
-        <button type="button" class="ghost" id="printBtn">طباعة</button>
-        <button type="button" class="ghost" id="clearBtn">مسح</button>
-      </div>
-      <div class="status" id="statusMsg"></div>
     </div>
 
-    <div class="sheet" id="sheet">
-      <div class="sheet-header">
-        <div>لجنة تعلية جهاز حماية أملاك الدولة — قرار ٢٥٢٢ لسنة ٢٠٢٥</div>
-        <div id="viewDate"></div>
+    <div class="card no-print">
+      <h2>١. بيانات الملف</h2>
+      <div class="grid">
+        <div>
+          <label for="ownerName">اسم صاحب الملف</label>
+          <input id="ownerName" type="text" placeholder="مثال: أحمد عبد الحميد السيد" />
+        </div>
+        <div>
+          <label for="regionName">المنطقة</label>
+          <input id="regionName" type="text" placeholder="مثال: برج العرب" />
+        </div>
+        <div>
+          <label for="fileNumber">المنطقة / رقم الملف (إدخال من اليسار لليمين)</label>
+          <div style="display:flex; gap:6px;">
+            <input id="fileNumber" class="ltr-num" type="text" inputmode="numeric" placeholder="برج العرب/ اكتب هنا رقم الملف" />
+            <button type="button" class="ghost" id="voiceFileBtn" title="إملاء رقم الملف من اليسار لليمين">🎤</button>
+          </div>
+        </div>
       </div>
-      <div class="meta-line">
-        <div><strong>رقم الملف:</strong> <span id="viewFileNo" class="ltr-num">—</span></div>
-        <div><strong>صاحب الملف:</strong> <span id="viewOwner">—</span></div>
+    </div>
+
+    <div class="card no-print">
+      <h2 id="lineHeading">٢. تسجيل السطر رقم ١</h2>
+      <textarea id="lineInput" placeholder="انطق السطر أو عدّله بحرية... لن يتوقف التسجيل إلا بالضغط على إيقاف التسجيل"></textarea>
+      <div class="btns">
+        <button type="button" id="toggleMicBtn">🎤 بدء التسجيل الصوتي</button>
+        <button type="button" class="sec" id="saveLineBtn">✅ موافق / حفظ السطر</button>
+        <button type="button" class="warn" id="finalizeBtn">🔒 تمت التعلية</button>
+        <button type="button" class="ghost" id="newFileBtn">🗑️ ملف جديد</button>
       </div>
-      <ul class="lines-list" id="viewLines"></ul>
-      <div class="sheet-footer">
-        <div>اعتماد اللجنة</div>
-        <div>التوقيع والختم</div>
+      <div class="hint">التسجيل مستمر ولا يقف تلقائيًا؛ اضغط «إيقاف التسجيل» لإنهاء الاستماع.</div>
+      <div class="lines-editor" id="linesEditor"></div>
+      <div class="status" id="statusText"></div>
+    </div>
+
+    <div class="card no-print">
+      <h2>التصدير والمشاركة</h2>
+      <div class="btns">
+        <button type="button" class="sec" id="exportPngBtn">حفظ PNG</button>
+        <button type="button" class="sec" id="exportPdfBtn">حفظ PDF</button>
+        <button type="button" class="sec" id="exportWordBtn">حفظ Word</button>
+        <button type="button" class="ghost" id="shareImagesBtn">مشاركة الصور</button>
+        <button type="button" class="ghost" id="printBtn">طباعة</button>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+
+    <div class="card">
+      <h2>٣. ورقة التعلية</h2>
+      <div class="sheet" id="sheet">
+        <div class="sheet-title">تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥ - اعضاء اللجنة</div>
+        <div class="sheet-meta">
+          <div id="viewMeta">الاسم: -   |   -</div>
+          <div id="viewDate"></div>
+        </div>
+        <ul class="sheet-lines" id="viewLines"></ul>
+        <div class="closing-box">
+          <div class="hint" id="closingHint">الختام المعتمد (يُفعّل نهائيًا عند الضغط على «تمت التعلية»):</div>
+          <div id="closingText">تمت التعلية بواسطة اللجنة ٢٥٢٢ لسنة ٢٠٢٥ بما احتواه الأرشيف من مستندات متعلقة بهذا الملف دون أدنى مسؤولية على أعضاء اللجنة.</div>
+          <div class="sig-row">
+            <div>توقيع: ________________________________________</div>
+            <div id="sealedBadge"></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     (function () {
-      const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-      const WM_TEXT = 'لجنة تعلية جهاز حماية أملاك الدولة بالقرار رقم ٢٥٢٢ لسنة ٢٠٢٥';
+      const STORAGE_KEY = "taalia_2522_state_v1";
+      const AR = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+      const WATERMARK_TEXT = "لجنة تعلية جهاز حماية أملاك الدولة بالقرار رقم ٢٥٢٢ لسنة ٢٠٢٥";
+      const CLOSING_SENTENCE = "تمت التعلية بواسطة اللجنة ٢٥٢٢ لسنة ٢٠٢٥ بما احتواه الأرشيف من مستندات متعلقة بهذا الملف دون أدنى مسؤولية على أعضاء اللجنة.";
 
-      function toArabicDigits(str) {
-        return String(str ?? '').replace(/[0-9]/g, d => AR[Number(d)]);
+      function toArabicDigits(v) {
+        return String(v ?? "").replace(/[0-9]/g, d => AR[Number(d)]);
       }
-      function toLatinDigits(str) {
-        return String(str ?? '').replace(/[٠-٩]/g, d => String(AR.indexOf(d)));
+      function toLatinDigits(v) {
+        return String(v ?? "").replace(/[٠-٩]/g, d => String(AR.indexOf(d)));
+      }
+      function escapeHtml(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
-      // بناء العلامة المائية القطرية الخفيفة
-      const wmGrid = document.getElementById('watermarkGrid');
+      // علامة مائية قطرية رفيعة وشفافة جدًا
+      const wmGrid = document.getElementById("watermarkGrid");
       for (let i = 0; i < 24; i++) {
-        const div = document.createElement('div');
-        div.className = 'watermark-text';
-        div.textContent = WM_TEXT;
+        const div = document.createElement("div");
+        div.className = "watermark-text";
+        div.textContent = WATERMARK_TEXT;
         wmGrid.appendChild(div);
       }
 
-      const fileNoEl = document.getElementById('fileNo');
-      const ownerEl = document.getElementById('ownerName');
-      const dateEl = document.getElementById('docDate');
-      const notesEl = document.getElementById('notesInput');
-      const statusEl = document.getElementById('statusMsg');
+      const els = {
+        ownerName: document.getElementById("ownerName"),
+        regionName: document.getElementById("regionName"),
+        fileNumber: document.getElementById("fileNumber"),
+        lineInput: document.getElementById("lineInput"),
+        lineHeading: document.getElementById("lineHeading"),
+        linesEditor: document.getElementById("linesEditor"),
+        statusText: document.getElementById("statusText"),
+        micBadge: document.getElementById("micBadge"),
+        toggleMicBtn: document.getElementById("toggleMicBtn"),
+        voiceFileBtn: document.getElementById("voiceFileBtn"),
+        saveLineBtn: document.getElementById("saveLineBtn"),
+        finalizeBtn: document.getElementById("finalizeBtn"),
+        newFileBtn: document.getElementById("newFileBtn"),
+        exportPngBtn: document.getElementById("exportPngBtn"),
+        exportPdfBtn: document.getElementById("exportPdfBtn"),
+        exportWordBtn: document.getElementById("exportWordBtn"),
+        shareImagesBtn: document.getElementById("shareImagesBtn"),
+        printBtn: document.getElementById("printBtn"),
+        thumbs: document.getElementById("thumbs"),
+        viewMeta: document.getElementById("viewMeta"),
+        viewDate: document.getElementById("viewDate"),
+        viewLines: document.getElementById("viewLines"),
+        sealedBadge: document.getElementById("sealedBadge")
+      };
 
-      const todayAr = toArabicDigits(new Date().toLocaleDateString('ar-EG'));
-      dateEl.value = todayAr;
+      let state = {
+        ownerName: "",
+        regionName: "",
+        fileNumber: "",
+        lines: [],
+        sealed: false,
+        date: toArabicDigits(new Date().toLocaleDateString("ar-EG"))
+      };
+      let generatedBlobs = [];
 
-      function setStatus(msg) {
-        statusEl.textContent = msg;
+      function saveState() {
+        state.ownerName = toArabicDigits(els.ownerName.value.trim());
+        state.regionName = toArabicDigits(els.regionName.value.trim());
+        state.fileNumber = toArabicDigits(els.fileNumber.value.trim());
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       }
 
-      function renderSheet() {
-        const fileNumAr = toArabicDigits(fileNoEl.value.trim());
-        document.getElementById('viewFileNo').textContent = fileNumAr || '—';
-        document.getElementById('viewOwner').textContent = toArabicDigits(ownerEl.value.trim()) || '—';
-        document.getElementById('viewDate').textContent = toArabicDigits(dateEl.value.trim()) || todayAr;
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state = Object.assign(state, JSON.parse(raw));
+        } catch (_) {}
+        els.ownerName.value = state.ownerName || "";
+        els.regionName.value = state.regionName || "";
+        els.fileNumber.value = state.fileNumber || "";
+      }
 
-        const lines = notesEl.value
-          .split(/\r?\n/)
-          .map(s => s.trim())
-          .filter(Boolean);
+      function render() {
+        const nextIdxAr = toArabicDigits(state.lines.length + 1);
+        els.lineHeading.textContent = `٢. تسجيل السطر رقم ${nextIdxAr}`;
 
-        const ul = document.getElementById('viewLines');
-        ul.innerHTML = '';
-        lines.forEach((line, idx) => {
-          const li = document.createElement('li');
-          const numAr = toArabicDigits(idx + 1);
-          li.textContent = `${numAr}- ${toArabicDigits(line)}`;
-          ul.appendChild(li);
+        const owner = state.ownerName || "-";
+        const region = state.regionName || "";
+        const fileNo = state.fileNumber || "";
+        const refPart = (region && fileNo) ? `${region} / ${fileNo}` : (fileNo || region || "-");
+        els.viewMeta.textContent = `الاسم: ${owner}   |   ${refPart}`;
+        els.viewDate.textContent = state.date || toArabicDigits(new Date().toLocaleDateString("ar-EG"));
+
+        els.viewLines.innerHTML = "";
+        els.linesEditor.innerHTML = "";
+
+        state.lines.forEach((line, i) => {
+          const numAr = toArabicDigits(i + 1);
+          const cleanLine = toArabicDigits(line);
+
+          const li = document.createElement("li");
+          li.textContent = `${numAr}- ${cleanLine}`;
+          els.viewLines.appendChild(li);
+
+          const row = document.createElement("div");
+          row.className = "line-row";
+          const span = document.createElement("span");
+          span.textContent = `${numAr}- ${cleanLine}`;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "ghost";
+          del.textContent = "حذف";
+          del.onclick = () => {
+            state.lines.splice(i, 1);
+            saveState();
+            render();
+          };
+          row.appendChild(span);
+          row.appendChild(del);
+          els.linesEditor.appendChild(row);
         });
+
+        els.sealedBadge.textContent = state.sealed ? "معتمد نهائيًا" : "";
       }
 
-      fileNoEl.addEventListener('input', () => {
-        const start = fileNoEl.selectionStart;
-        const formatted = toArabicDigits(toLatinDigits(fileNoEl.value));
-        if (formatted !== fileNoEl.value) {
-          fileNoEl.value = formatted;
-          if (start !== null) fileNoEl.setSelectionRange(start, start);
+      // تحويل الأرقام للعربية مع الحفاظ على ترتيب LTR في رقم الملف
+      els.fileNumber.addEventListener("input", () => {
+        const pos = els.fileNumber.selectionStart;
+        const formatted = toArabicDigits(toLatinDigits(els.fileNumber.value));
+        if (formatted !== els.fileNumber.value) {
+          els.fileNumber.value = formatted;
+          if (pos !== null) els.fileNumber.setSelectionRange(pos, pos);
         }
-        renderSheet();
+        saveState();
+        render();
+      });
+      els.ownerName.addEventListener("input", () => { saveState(); render(); });
+      els.regionName.addEventListener("input", () => { saveState(); render(); });
+
+      // تسجيل صوتي مستمر للبنود (لا يتوقف إلا بالضغط على إيقاف التسجيل)
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let listening = false;
+      let manualStop = false;
+
+      function setMicUi(active) {
+        listening = active;
+        els.micBadge.textContent = active ? "الميكروفون: يعمل" : "الميكروفون: متوقف";
+        els.micBadge.classList.toggle("live", active);
+        els.toggleMicBtn.textContent = active ? "⏹️ إيقاف التسجيل" : "🎤 بدء التسجيل الصوتي";
+        els.toggleMicBtn.classList.toggle("warn", active);
+      }
+
+      function startContinuousMic() {
+        if (!SpeechRec) {
+          els.statusText.textContent = "المتصفح لا يدعم التسجيل الصوتي المباشر.";
+          return;
+        }
+        manualStop = false;
+        recognition = new SpeechRec();
+        recognition.lang = "ar-EG";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onstart = () => setMicUi(true);
+        recognition.onresult = (event) => {
+          let finalChunk = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            if (event.results[i].isFinal) {
+              finalChunk += event.results[i][0].transcript + " ";
+            }
+          }
+          if (finalChunk.trim()) {
+            const sep = els.lineInput.value && !els.lineInput.value.endsWith(" ") ? " " : "";
+            els.lineInput.value += sep + toArabicDigits(finalChunk.trim());
+          }
+        };
+        recognition.onerror = (e) => {
+          els.statusText.textContent = "تنبيه صوتي: " + e.error;
+        };
+        recognition.onend = () => {
+          if (!manualStop) {
+            try { recognition.start(); } catch (_) { setMicUi(false); }
+          } else {
+            setMicUi(false);
+          }
+        };
+        recognition.start();
+      }
+
+      els.toggleMicBtn.addEventListener("click", () => {
+        if (listening) {
+          manualStop = true;
+          try { recognition.stop(); } catch (_) {}
+          setMicUi(false);
+        } else {
+          startContinuousMic();
+        }
       });
 
-      ownerEl.addEventListener('input', renderSheet);
-      dateEl.addEventListener('input', renderSheet);
-      notesEl.addEventListener('input', renderSheet);
-
-      // التعرف الصوتي (يدعم LTR للأرقام في حقل رقم الملف)
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      function startVoice(target, isNumericLTR) {
+      // إملاء رقم الملف صوتيًا من اليسار لليمين (LTR)
+      els.voiceFileBtn.addEventListener("click", () => {
         if (!SpeechRec) {
-          setStatus('المتصفح لا يدعم الإملاء الصوتي المباشر.');
+          els.statusText.textContent = "الإملاء الصوتي غير متاح هنا.";
           return;
         }
         const rec = new SpeechRec();
-        rec.lang = 'ar-EG';
+        rec.lang = "ar-EG";
         rec.interimResults = false;
-        rec.maxAlternatives = 1;
-
-        const btn = isNumericLTR ? document.getElementById('voiceFileBtn') : document.getElementById('voiceNotesBtn');
-        btn.classList.add('recording');
-        setStatus(isNumericLTR ? 'انطق رقم الملف من اليسار لليمين...' : 'جاري الاستماع للبنود...');
-
         rec.onresult = (e) => {
-          const transcript = e.results[0][0].transcript || '';
-          if (isNumericLTR) {
-            const digits = toLatinDigits(transcript).replace(/[^0-9]/g, '');
-            const current = toLatinDigits(target.value).replace(/[^0-9]/g, '');
-            const merged = (current + digits);
-            target.value = toArabicDigits(merged);
-          } else {
-            const prefix = target.value && !target.value.endsWith('\n') ? '\n' : '';
-            target.value += prefix + toArabicDigits(transcript);
-          }
-          renderSheet();
-          setStatus('تم إدخال الصوت بنجاح.');
+          const spoken = e.results[0][0].transcript || "";
+          const digits = toLatinDigits(spoken).replace(/[^0-9]/g, "");
+          const current = toLatinDigits(els.fileNumber.value).replace(/[^0-9]/g, "");
+          els.fileNumber.value = toArabicDigits(current + digits);
+          saveState();
+          render();
+          els.statusText.textContent = "تمت إضافة رقم الملف من اليسار لليمين.";
         };
-        rec.onerror = (e) => setStatus('تعذر التعرف الصوتي: ' + e.error);
-        rec.onend = () => btn.classList.remove('recording');
         rec.start();
-      }
+      });
 
-      document.getElementById('voiceFileBtn').addEventListener('click', () => startVoice(fileNoEl, true));
-      document.getElementById('voiceNotesBtn').addEventListener('click', () => startVoice(notesEl, false));
-
-      // حفظ الملفات عبر جسر الأندرويد أولًا أو المتصفح
-      function saveBytes(fileName, mimeType, bytesOrBase64, isBase64) {
-        let base64 = '';
-        if (isBase64) {
-          base64 = bytesOrBase64;
-        } else {
-          let bin = '';
-          const arr = bytesOrBase64 instanceof Uint8Array ? bytesOrBase64 : new TextEncoder().encode(bytesOrBase64);
-          for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
-          base64 = btoa(bin);
-        }
-
-        if (window.TaaliaBridge && typeof window.TaaliaBridge.saveBase64File === 'function') {
-          window.TaaliaBridge.saveBase64File(fileName, mimeType, base64);
-          setStatus('تم إرسال الملف إلى مجلد التنزيلات في التطبيق.');
+      els.saveLineBtn.addEventListener("click", () => {
+        const txt = toArabicDigits(els.lineInput.value.trim());
+        if (!txt) {
+          els.statusText.textContent = "اكتب أو انطق السطر أولًا.";
           return;
         }
+        state.lines.push(txt);
+        els.lineInput.value = "";
+        saveState();
+        render();
+        els.statusText.textContent = "تم حفظ السطر بنجاح.";
+      });
 
-        const blob = new Blob([Uint8Array.from(atob(base64), c => c.charCodeAt(0))], { type: mimeType });
+      els.finalizeBtn.addEventListener("click", () => {
+        state.sealed = true;
+        saveState();
+        render();
+        els.statusText.textContent = "تم تفعيل الختام المعتمد نهائيًا.";
+      });
+
+      els.newFileBtn.addEventListener("click", () => {
+        state = {
+          ownerName: "",
+          regionName: "",
+          fileNumber: "",
+          lines: [],
+          sealed: false,
+          date: toArabicDigits(new Date().toLocaleDateString("ar-EG"))
+        };
+        els.ownerName.value = "";
+        els.regionName.value = "";
+        els.fileNumber.value = "";
+        els.lineInput.value = "";
+        generatedBlobs = [];
+        els.thumbs.innerHTML = "";
+        localStorage.removeItem(STORAGE_KEY);
+        render();
+        els.statusText.textContent = "تم فتح ملف جديد.";
+      });
+
+      // حفظ الملفات عبر جسر الأندرويد أولًا
+      function saveFileToDevice(fileName, mimeType, base64Data) {
+        if (window.TaaliaBridge && typeof window.TaaliaBridge.saveBase64File === "function") {
+          window.TaaliaBridge.saveBase64File(fileName, mimeType, base64Data);
+          els.statusText.textContent = `تم حفظ ${fileName} في مجلد التنزيلات بالتطبيق.`;
+          return;
+        }
+        const bytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
+        const blob = new Blob([bytes], { type: mimeType });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
+        const a = document.createElement("a");
         a.href = url;
         a.download = fileName;
         document.body.appendChild(a);
@@ -385,98 +550,137 @@
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
 
-      function renderSheetToCanvas(cb) {
-        const sheet = document.getElementById('sheet');
-        const rect = sheet.getBoundingClientRect();
-        const w = Math.max(800, Math.round(rect.width * 2));
-        const h = Math.max(1050, Math.round(rect.height * 2));
-        const canvas = document.createElement('canvas');
+      function bytesToBase64(bytes) {
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function renderSheetCanvas() {
+        saveState();
+        const w = 1240;
+        const h = 1754;
+        const canvas = document.createElement("canvas");
         canvas.width = w;
         canvas.height = h;
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext("2d");
 
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, w, h);
 
-        // علامة مائية قطرية رفيعة جدًا
+        // علامة مائية قطرية رفيعة وشفافة جدًا
         ctx.save();
         ctx.translate(w / 2, h / 2);
         ctx.rotate(-32 * Math.PI / 180);
-        ctx.fillStyle = 'rgba(17, 24, 39, 0.045)';
-        ctx.font = '300 22px sans-serif';
-        ctx.textAlign = 'center';
-        for (let y = -h; y <= h; y += 130) {
-          for (let x = -w; x <= w; x += 540) {
-            ctx.fillText(WM_TEXT, x, y);
+        ctx.fillStyle = "rgba(17, 24, 39, 0.045)";
+        ctx.font = "300 22px sans-serif";
+        ctx.textAlign = "center";
+        for (let y = -h; y <= h; y += 140) {
+          for (let x = -w; x <= w; x += 580) {
+            ctx.fillText(WATERMARK_TEXT, x, y);
           }
         }
         ctx.restore();
 
-        ctx.fillStyle = '#111827';
-        ctx.direction = 'rtl';
-        ctx.textAlign = 'right';
-        ctx.font = 'bold 30px sans-serif';
-        ctx.fillText('لجنة تعلية جهاز حماية أملاك الدولة — قرار ٢٥٢٢ لسنة ٢٠٢٥', w - 60, 80);
+        ctx.fillStyle = "#111827";
+        ctx.direction = "rtl";
+        ctx.textAlign = "right";
+        ctx.font = "bold 34px sans-serif";
+        ctx.fillText("تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥ - اعضاء اللجنة", w - 70, 100);
 
-        ctx.font = '24px sans-serif';
-        ctx.fillText(`التاريخ: ${document.getElementById('viewDate').textContent}`, 260, 80);
-        ctx.fillText(`رقم الملف: ${document.getElementById('viewFileNo').textContent}`, w - 60, 145);
-        ctx.fillText(`صاحب الملف: ${document.getElementById('viewOwner').textContent}`, w - 60, 190);
+        ctx.font = "26px sans-serif";
+        ctx.fillText(els.viewMeta.textContent, w - 70, 165);
+        ctx.fillText(`التاريخ: ${els.viewDate.textContent}`, 310, 165);
 
-        let yPos = 260;
-        ctx.font = '26px sans-serif';
-        document.querySelectorAll('#viewLines li').forEach(li => {
-          ctx.fillText(li.textContent, w - 60, yPos);
-          yPos += 46;
+        let yPos = 240;
+        ctx.font = "28px sans-serif";
+        state.lines.forEach((line, i) => {
+          const numAr = toArabicDigits(i + 1);
+          ctx.fillText(`${numAr}- ${toArabicDigits(line)}`, w - 70, yPos);
+          yPos += 50;
         });
 
-        cb(canvas);
+        const footY = h - 220;
+        ctx.font = "24px sans-serif";
+        ctx.fillText(CLOSING_SENTENCE, w - 70, footY);
+        ctx.font = "bold 26px sans-serif";
+        ctx.fillText("توقيع: ________________________________________", w - 70, footY + 75);
+        if (state.sealed) ctx.fillText("معتمد نهائيًا", 260, footY + 75);
+
+        return canvas;
       }
 
-      document.getElementById('exportPngBtn').addEventListener('click', () => {
-        renderSheetToCanvas((canvas) => {
-          const dataUrl = canvas.toDataURL('image/png');
-          const b64 = dataUrl.split(',')[1];
-          const fname = `taalia_${toLatinDigits(fileNoEl.value.trim()) || 'doc'}.png`;
-          saveBytes(fname, 'image/png', b64, true);
-        });
+      async function buildPageImages() {
+        const canvas = renderSheetCanvas();
+        const dataUrl = canvas.toDataURL("image/png");
+        const base64 = dataUrl.split(",")[1];
+        const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+        const blob = new Blob([bytes], { type: "image/png" });
+        const safeRef = toLatinDigits(state.fileNumber || "ملف").replace(/[\\/:*?"<>|]/g, "_");
+        const fileName = `تعلية_${safeRef}.png`;
+        generatedBlobs = [{ blob, fileName, base64, dataUrl }];
+        return generatedBlobs;
+      }
+
+      els.exportPngBtn.addEventListener("click", async () => {
+        const imgs = await buildPageImages();
+        const item = imgs[0];
+        saveFileToDevice(item.fileName, "image/png", item.base64);
+        els.thumbs.innerHTML = `<img src="${item.dataUrl}" alt="${escapeHtml(item.fileName)}" />`;
       });
 
-      document.getElementById('exportPdfBtn').addEventListener('click', () => {
-        renderSheetToCanvas((canvas) => {
-          const imgData = canvas.toDataURL('image/jpeg', 0.92).split(',')[1];
-          const imgBytes = Uint8Array.from(atob(imgData), c => c.charCodeAt(0));
-          const pdfHeader = `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >> endobj\n4 0 obj << /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /BitsPerComponent 8 /Width ${canvas.width} /Height ${canvas.height} /Filter /DCTDecode /Length ${imgBytes.length} >> stream\n`;
-          const pdfMid = `\nendstream\nendobj\n5 0 obj << /Length 44 >> stream\nq 595 0 0 842 0 0 cm /Im0 Do Q\nendstream\nendobj\ntrailer << /Root 1 0 R >>\n%%EOF`;
+      els.exportPdfBtn.addEventListener("click", () => {
+        const canvas = renderSheetCanvas();
+        const imgData = canvas.toDataURL("image/jpeg", 0.92).split(",")[1];
+        const imgBytes = Uint8Array.from(atob(imgData), c => c.charCodeAt(0));
 
-          const p1 = new TextEncoder().encode(pdfHeader);
-          const p2 = new TextEncoder().encode(pdfMid);
-          const out = new Uint8Array(p1.length + imgBytes.length + p2.length);
-          out.set(p1, 0);
-          out.set(imgBytes, p1.length);
-          out.set(p2, p1.length + imgBytes.length);
+        const hdr = `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >> endobj\n4 0 obj << /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /BitsPerComponent 8 /Width ${canvas.width} /Height ${canvas.height} /Filter /DCTDecode /Length ${imgBytes.length} >> stream\n`;
+        const mid = `\nendstream\nendobj\n5 0 obj << /Length 44 >> stream\nq 595 0 0 842 0 0 cm /Im0 Do Q\nendstream\nendobj\ntrailer << /Root 1 0 R >>\n%%EOF`;
 
-          const fname = `taalia_${toLatinDigits(fileNoEl.value.trim()) || 'doc'}.pdf`;
-          saveBytes(fname, 'application/pdf', out, false);
-        });
+        const p1 = new TextEncoder().encode(hdr);
+        const p2 = new TextEncoder().encode(mid);
+        const out = new Uint8Array(p1.length + imgBytes.length + p2.length);
+        out.set(p1, 0);
+        out.set(imgBytes, p1.length);
+        out.set(p2, p1.length + imgBytes.length);
+
+        const safeRef = toLatinDigits(state.fileNumber || "ملف").replace(/[\\/:*?"<>|]/g, "_");
+        saveFileToDevice(`تعلية_${safeRef}.pdf`, "application/pdf", bytesToBase64(out));
       });
 
-      document.getElementById('exportDocBtn').addEventListener('click', () => {
-        const htmlDoc = `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تعلية ٢٥٢٢</title></head><body>${document.getElementById('sheet').outerHTML}</body></html>`;
-        const fname = `taalia_${toLatinDigits(fileNoEl.value.trim()) || 'doc'}.doc`;
-        saveBytes(fname, 'application/msword', htmlDoc, false);
+      els.exportWordBtn.addEventListener("click", () => {
+        saveState();
+        const owner = escapeHtml(state.ownerName || "-");
+        const regionFile = escapeHtml(state.fileNumber || state.regionName || "-");
+        const rowsHtml = state.lines.map((line, i) => `<li>${toArabicDigits(i + 1)}- ${escapeHtml(toArabicDigits(line))}</li>`).join("");
+        const htmlDoc = `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥</title></head><body>
+          <h2>تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥ - اعضاء اللجنة</h2>
+          <p>الاسم: ${owner} &nbsp;&nbsp;|&nbsp;&nbsp; ${regionFile}</p>
+          <ul>${rowsHtml}</ul>
+          <p>${escapeHtml(CLOSING_SENTENCE)}</p>
+          <p>توقيع: ________________________________________</p>
+        </body></html>`;
+        const utf8Bytes = new TextEncoder().encode("\ufeff" + htmlDoc);
+        const safeRef = toLatinDigits(state.fileNumber || "ملف").replace(/[\\/:*?"<>|]/g, "_");
+        saveFileToDevice(`تعلية_${safeRef}.doc`, "application/msword", bytesToBase64(utf8Bytes));
+        els.statusText.textContent = "تم تصدير ملف Word (DOC) بتنسيق عربي RTL بالختام والتوقيع.";
       });
 
-      document.getElementById('printBtn').addEventListener('click', () => window.print());
-      document.getElementById('clearBtn').addEventListener('click', () => {
-        fileNoEl.value = '';
-        ownerEl.value = '';
-        notesEl.value = '';
-        renderSheet();
-        setStatus('');
+      els.shareImagesBtn.addEventListener("click", async () => {
+        const imgs = generatedBlobs.length ? generatedBlobs : await buildPageImages();
+        const files = imgs.map(({ blob, fileName }) => new File([blob], fileName, { type: "image/png" }));
+        if (navigator.canShare && navigator.canShare({ files })) {
+          await navigator.share({ files, title: "تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥ - اعضاء اللجنة" });
+        } else {
+          els.thumbs.innerHTML = imgs.map(it => `<img src="${it.dataUrl}" alt="${escapeHtml(it.fileName)}" />`).join("");
+          els.statusText.textContent = "المشاركة المباشرة غير مدعومة هنا؛ تم عرض الصور للتحميل.";
+        }
       });
 
-      renderSheet();
+      els.printBtn.addEventListener("click", () => window.print());
+
+      loadState();
+      render();
     })();
   </script>
 </body>
