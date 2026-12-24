@@ -127,22 +127,31 @@
     .item-btns { display: flex; gap: 5px; }
     .item-btns button { padding: 6px 9px; font-size: 12px; }
     .closing-box {
-      margin-top: 12px;
-      border: 2px dashed var(--accent);
-      background: #f2fbf6;
+      margin-top: 16px;
+      border: 2px solid var(--primary);
+      background: #f4f8fc;
       border-radius: 12px;
-      padding: 14px;
-      display: none;
+      padding: 16px;
     }
-    .closing-box.active { display: block; }
-    .sig-line {
-      margin-top: 14px;
+    .closing-box.finished {
+      border-color: var(--accent);
+      background: #f2fbf6;
+    }
+    .closing-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
       font-weight: bold;
+    }
+    .sig-line {
+      margin-top: 18px;
+      font-weight: bold;
+      font-size: 15px;
       display: flex;
       align-items: flex-end;
       gap: 12px;
     }
-    .sig-space { flex: 1; border-bottom: 1.5px solid #222; height: 36px; }
+    .sig-space { flex: 1; border-bottom: 2px solid #111; height: 42px; }
     .export-panel {
       display: none;
       border: 2px solid var(--primary);
@@ -214,8 +223,10 @@
       </div>
       <div class="items-list" id="itemsList"></div>
 
+      <!-- الختام والتوقيع ثابتان أسفل الورقة -->
       <div class="closing-box" id="closingBox">
-        <div style="font-weight:bold; line-height:1.7;">
+        <div class="closing-label" id="closingStatusLabel">الختام المعتمد (يُفعّل نهائيًا عند الضغط على «تمت التعلية»):</div>
+        <div style="font-weight:bold; line-height:1.85; font-size:15px;">
           تمت التعلية بواسطة اللجنة 2522 لسنة 2025 بما احتواه الأرشيف من مستندات متعلقة بهذا الملف دون أدنى مسؤولية على أعضاء اللجنة.
         </div>
         <div class="sig-line">
@@ -225,7 +236,7 @@
       </div>
     </div>
 
-    <!-- 4. خيارات التصدير (تظهر بوضوح بعد تمت التعلية، ويمكن فتحها يدويًا أيضًا) -->
+    <!-- 4. خيارات التصدير -->
     <div class="card export-panel no-print" id="exportPanel">
       <h2>4. اختر صيغة التصدير (صور / PDF / Word RTL)</h2>
       <div class="row-actions">
@@ -240,7 +251,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "taalia_2522_v2";
+    const STORAGE_KEY = "taalia_2522_v3";
     const CLOSING_SENTENCE = "تمت التعلية بواسطة اللجنة 2522 لسنة 2025 بما احتواه الأرشيف من مستندات متعلقة بهذا الملف دون أدنى مسؤولية على أعضاء اللجنة.";
 
     let state = {
@@ -254,6 +265,8 @@
 
     let lastRegionPrefix = "";
     let generatedBlobs = [];
+    let userWantsListening = false;
+    let finalizedTranscript = "";
 
     const els = {
       ownerName: document.getElementById("ownerName"),
@@ -264,6 +277,7 @@
       sheetHeaderSummary: document.getElementById("sheetHeaderSummary"),
       itemsList: document.getElementById("itemsList"),
       closingBox: document.getElementById("closingBox"),
+      closingStatusLabel: document.getElementById("closingStatusLabel"),
       exportPanel: document.getElementById("exportPanel"),
       statusText: document.getElementById("statusText"),
       micBadge: document.getElementById("micBadge"),
@@ -342,7 +356,11 @@
         els.itemsList.appendChild(row);
       });
 
-      els.closingBox.classList.toggle("active", Boolean(state.finished));
+      els.closingBox.classList.toggle("finished", Boolean(state.finished));
+      els.closingStatusLabel.textContent = state.finished
+        ? "تم اعتماد الختام والتوقيع:"
+        : "الختام المعتمد (يُفعّل نهائيًا عند الضغط على «تمت التعلية»):";
+
       els.exportPanel.classList.toggle("active", Boolean(state.finished || state.lines.length));
       els.okBtn.textContent = state.editingIndex !== null ? "💾 حفظ التعديل" : "✅ موافق / حفظ السطر";
     }
@@ -352,8 +370,9 @@
       state.editingIndex = null;
       saveState();
       render();
+      buildPageImages();
       els.exportPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      els.statusText.textContent = "تمت التعلية. اختر الآن التصدير: صور PNG أو PDF أو Word (DOC RTL).";
+      els.statusText.textContent = "تمت التعلية والختام والتوقيع جاهزان؛ اختر التصدير (صور PNG / PDF / Word RTL).";
     }
 
     function addOrSaveLine() {
@@ -428,8 +447,6 @@
     // تسجيل صوتي مستمر لا يقف إلا بالضغط على زر الإيقاف
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
-    let userWantsListening = false;
-    let finalizedTranscript = "";
 
     if (SpeechRecognition) {
       recognition = new SpeechRecognition();
@@ -447,15 +464,12 @@
             interim += chunk;
           }
         }
-        const combined = (finalizedTranscript + (interim ? " " + interim : "")).trim();
-        els.lineInput.value = combined;
+        els.lineInput.value = (finalizedTranscript + (interim ? " " + interim : "")).trim();
       };
 
       recognition.onend = () => {
         if (userWantsListening) {
-          try {
-            recognition.start();
-          } catch (_) {}
+          try { recognition.start(); } catch (_) {}
         } else {
           els.micBtn.classList.remove("listening");
           els.micBtn.textContent = "🎤 بدء التسجيل الصوتي";
@@ -493,7 +507,6 @@
       els.statusText.textContent = "المتصفح لا يدعم التسجيل الصوتي المباشر؛ استخدم الكتابة اليدوية.";
     }
 
-    // رسم صور A4 عالية الدقة (اسم المواطن + المنطقة/رقم الملف بجوار بعض دون تكرار المنطقة)
     function wrapText(ctx, text, maxWidth) {
       const words = text.split(/\s+/);
       const lines = [];
@@ -536,7 +549,6 @@
         ctx.font = "22px Tahoma, Arial";
         ctx.fillText(`ص ${pageNum}`, pad + 22, pad + 60);
 
-        // سطر واحد فقط: الاسم بجوار المنطقة/رقم الملف
         ctx.strokeStyle = "#cbd5e1";
         ctx.lineWidth = 2;
         ctx.strokeRect(pad, pad + 116, W - pad * 2, 74);
@@ -551,7 +563,7 @@
 
       let pageNum = 1;
       let page = makeCanvas(pageNum);
-      const bottomLimit = H - pad - 250;
+      const bottomLimit = H - pad - 270;
 
       for (let i = 0; i < state.lines.length; i++) {
         page.ctx.font = "25px Tahoma, Arial";
@@ -571,21 +583,20 @@
         page.y += blockH;
       }
 
-      if (state.finished) {
-        if (page.y + 210 > H - pad) {
-          pages.push(page.c);
-          pageNum++;
-          page = makeCanvas(pageNum);
-        }
-        page.ctx.strokeStyle = "#0f4c81";
-        page.ctx.lineWidth = 2;
-        page.ctx.strokeRect(pad, page.y + 10, W - pad * 2, 190);
-        page.ctx.fillStyle = "#0f2942";
-        page.ctx.font = "bold 25px Tahoma, Arial";
-        const closingLines = wrapText(page.ctx, CLOSING_SENTENCE, W - pad * 2 - 36);
-        closingLines.forEach((l, idx) => page.ctx.fillText(l, W - pad - 18, page.y + 52 + idx * 36));
-        page.ctx.fillText("توقيع: ________________________________________", W - pad - 18, page.y + 168);
+      // إضافة الختام والتوقيع في نهاية آخر صفحة دائمًا عند التصدير
+      if (page.y + 230 > H - pad) {
+        pages.push(page.c);
+        pageNum++;
+        page = makeCanvas(pageNum);
       }
+      page.ctx.strokeStyle = "#0f4c81";
+      page.ctx.lineWidth = 2.5;
+      page.ctx.strokeRect(pad, page.y + 12, W - pad * 2, 210);
+      page.ctx.fillStyle = "#0f2942";
+      page.ctx.font = "bold 25px Tahoma, Arial";
+      const closingLines = wrapText(page.ctx, CLOSING_SENTENCE, W - pad * 2 - 36);
+      closingLines.forEach((l, idx) => page.ctx.fillText(l, W - pad - 18, page.y + 56 + idx * 38));
+      page.ctx.fillText("توقيع: ________________________________________", W - pad - 18, page.y + 186);
 
       pages.push(page.c);
 
@@ -615,7 +626,7 @@
         a.download = fileName;
         a.click();
       });
-      els.statusText.textContent = `تم تصدير ${imgs.length} صورة PNG بنجاح.`;
+      els.statusText.textContent = `تم تصدير ${imgs.length} صورة PNG بالختام والتوقيع.`;
     });
 
     els.exportPdfBtn.addEventListener("click", async () => {
@@ -638,13 +649,6 @@
         </tr>
       `).join("");
 
-      const closingHtml = state.finished ? `
-        <div style="margin-top:18px;border:1.5px solid #0f4c81;padding:14px;font-weight:bold;line-height:1.8;text-align:right;">
-          ${esc(CLOSING_SENTENCE)}
-          <div style="margin-top:22px;">توقيع: ________________________________________</div>
-        </div>
-      ` : "";
-
       const htmlDoc = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office"
               xmlns:w="urn:schemas-microsoft-com:office:word"
@@ -657,13 +661,17 @@
             .banner { background: #0f4c81; color: #fff; padding: 12px 16px; font-size: 18px; font-weight: bold; text-align: center; }
             .meta { margin: 12px 0; padding: 10px; border: 1px solid #333; font-weight: bold; font-size: 14px; }
             table { width: 100%; border-collapse: collapse; font-size: 14px; }
+            .closing { margin-top: 18px; border: 1.5px solid #0f4c81; padding: 14px; font-weight: bold; line-height: 1.8; text-align: right; }
           </style>
         </head>
         <body>
           <div class="banner">تعلية لجنة 2522 لسنة 2025 - اعضاء اللجنة</div>
           <div class="meta">الاسم: ${owner} &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; ${regionFile}</div>
           <table>${rowsHtml}</table>
-          ${closingHtml}
+          <div class="closing">
+            ${esc(CLOSING_SENTENCE)}
+            <div style="margin-top:24px;">توقيع: ________________________________________</div>
+          </div>
         </body>
         </html>
       `;
@@ -674,7 +682,7 @@
       a.href = URL.createObjectURL(blob);
       a.download = `تعلية_${safeRef}.doc`;
       a.click();
-      els.statusText.textContent = "تم تصدير ملف Word (DOC) بتنسيق عربي RTL كامل.";
+      els.statusText.textContent = "تم تصدير ملف Word (DOC) بتنسيق عربي RTL بالختام والتوقيع.";
     });
 
     els.shareImagesBtn.addEventListener("click", async () => {
