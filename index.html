@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥ - اعضاء اللجنة</title>
+  <title>لجنة ٢٥٢٢ لسنة ٢٠٢٥</title>
   <style>
     :root {
       --bg: #eef2f5;
@@ -11,6 +11,8 @@
       --ink: #111827;
       --muted: #4b5563;
       --line: #cbd5e1;
+      --slate-bg: #e5e7eb;
+      --slate-border: #9ca3af;
       --accent: #0f3d2e;
       --accent-2: #1c644d;
       --danger: #991b1b;
@@ -29,7 +31,7 @@
       pointer-events: none;
       z-index: 60;
       overflow: hidden;
-      opacity: 0.04;
+      opacity: 0.038;
     }
     .watermark-grid {
       position: absolute;
@@ -139,44 +141,74 @@
     .line-row span { flex: 1; font-size: 14px; }
     .line-row button { padding: 4px 10px; font-size: 12px; }
 
+    /* ورقة الإخراج الرسمية */
     .sheet {
       position: relative;
       background: #fff;
-      border: 1px solid #94a3b8;
+      border: 1px solid var(--slate-border);
       border-radius: 6px;
-      padding: 26px 30px;
       overflow: hidden;
+      min-height: 620px;
+      display: flex;
+      flex-direction: column;
     }
-    .sheet-title {
-      text-align: center;
+    .sheet-header {
+      background: var(--slate-bg);
+      border-bottom: 1.5px solid var(--slate-border);
+      padding: 12px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-size: 18px;
       font-weight: 700;
-      border-bottom: 2px solid var(--accent);
-      padding-bottom: 8px;
-      margin-bottom: 14px;
+      color: #1f2937;
+    }
+    .sheet-header .date-box {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
     }
     .sheet-meta {
+      padding: 12px 22px;
+      border-bottom: 1px solid var(--line);
+      background: #f9fafb;
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 18px;
       font-size: 15px;
-      margin-bottom: 14px;
+      font-weight: 600;
+    }
+    .sheet-body {
+      padding: 18px 24px 24px;
+      flex: 1;
     }
     .sheet-lines { list-style: none; margin: 0; padding: 0; }
-    .sheet-lines li { font-size: 16px; margin-bottom: 8px; }
-    .closing-box {
-      margin-top: 22px;
-      border-top: 1px dashed var(--line);
-      padding-top: 12px;
+    .sheet-lines li { font-size: 16px; margin-bottom: 9px; }
+
+    /* الذيل في الصفحة الأخيرة فقط بخلفية رصاصي فاتح */
+    .sheet-footer {
+      background: var(--slate-bg);
+      border-top: 1.5px solid var(--slate-border);
+      padding: 14px 22px;
       font-size: 14.5px;
+      color: #111827;
     }
-    .sig-row {
-      margin-top: 18px;
+    .closing-statement {
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .sig-line {
       display: flex;
-      justify-content: space-between;
-      font-size: 14.5px;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 18px;
       font-weight: 700;
+    }
+    .sig-space {
+      display: inline-block;
+      min-width: 190px;
+      border-bottom: 1px solid #4b5563;
+      height: 22px;
     }
     .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
     .thumbs img { max-width: 180px; border: 1px solid var(--line); border-radius: 6px; }
@@ -184,7 +216,13 @@
       .no-print { display: none !important; }
       body { background: #fff; }
       .wrap { margin: 0; padding: 0; max-width: none; }
-      .sheet { border: 0; padding: 12mm; }
+      .sheet { border: 0; min-height: auto; }
+      .sheet-header, .sheet-footer {
+        background: #e5e7eb !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .sheet-footer { break-inside: avoid; page-break-inside: avoid; }
     }
   </style>
 </head>
@@ -196,7 +234,7 @@
   <div class="wrap">
     <div class="card no-print">
       <div class="topbar">
-        <h1>تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥ - اعضاء اللجنة</h1>
+        <h1>لجنة ٢٥٢٢ لسنة ٢٠٢٥</h1>
         <span class="badge" id="micBadge">الميكروفون: متوقف</span>
       </div>
     </div>
@@ -251,18 +289,19 @@
     <div class="card">
       <h2>٣. ورقة التعلية</h2>
       <div class="sheet" id="sheet">
-        <div class="sheet-title">تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥ - اعضاء اللجنة</div>
-        <div class="sheet-meta">
-          <div id="viewMeta">الاسم: -   |   -</div>
-          <div id="viewDate"></div>
+        <div class="sheet-header">
+          <div>لجنة ٢٥٢٢ لسنة ٢٠٢٥</div>
+          <div class="date-box" id="viewDate"></div>
         </div>
-        <ul class="sheet-lines" id="viewLines"></ul>
-        <div class="closing-box">
-          <div class="hint" id="closingHint">الختام المعتمد (يُفعّل نهائيًا عند الضغط على «تمت التعلية»):</div>
-          <div id="closingText">تمت التعلية بواسطة اللجنة ٢٥٢٢ لسنة ٢٠٢٥ بما احتواه الأرشيف من مستندات متعلقة بهذا الملف دون أدنى مسؤولية على أعضاء اللجنة.</div>
-          <div class="sig-row">
-            <div>توقيع: ________________________________________</div>
-            <div id="sealedBadge"></div>
+        <div class="sheet-meta" id="viewMeta">الاسم: -   |   -</div>
+        <div class="sheet-body">
+          <ul class="sheet-lines" id="viewLines"></ul>
+        </div>
+        <div class="sheet-footer" id="sheetFooter">
+          <div class="closing-statement">تم التعلية بواسطة اللجنة رقم ٢٥٢٢ لسنة ٢٠٢٥ بما احتواه الأرشيف من مستندات متعلقة بهذا الملف دون أدنى مسؤولية على أعضاء اللجنة</div>
+          <div class="sig-line">
+            <span>توقيع</span>
+            <span class="sig-space"></span>
           </div>
         </div>
       </div>
@@ -271,10 +310,10 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "taalia_2522_state_v1";
+      const STORAGE_KEY = "taalia_2522_state_v2";
       const AR = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
       const WATERMARK_TEXT = "لجنة تعلية جهاز حماية أملاك الدولة بالقرار رقم ٢٥٢٢ لسنة ٢٠٢٥";
-      const CLOSING_SENTENCE = "تمت التعلية بواسطة اللجنة ٢٥٢٢ لسنة ٢٠٢٥ بما احتواه الأرشيف من مستندات متعلقة بهذا الملف دون أدنى مسؤولية على أعضاء اللجنة.";
+      const CLOSING_SENTENCE = "تم التعلية بواسطة اللجنة رقم ٢٥٢٢ لسنة ٢٠٢٥ بما احتواه الأرشيف من مستندات متعلقة بهذا الملف دون أدنى مسؤولية على أعضاء اللجنة";
 
       function toArabicDigits(v) {
         return String(v ?? "").replace(/[0-9]/g, d => AR[Number(d)]);
@@ -290,7 +329,6 @@
           .replace(/"/g, "&quot;");
       }
 
-      // علامة مائية قطرية رفيعة وشفافة جدًا
       const wmGrid = document.getElementById("watermarkGrid");
       for (let i = 0; i < 24; i++) {
         const div = document.createElement("div");
@@ -322,7 +360,7 @@
         viewMeta: document.getElementById("viewMeta"),
         viewDate: document.getElementById("viewDate"),
         viewLines: document.getElementById("viewLines"),
-        sealedBadge: document.getElementById("sealedBadge")
+        sheetFooter: document.getElementById("sheetFooter")
       };
 
       let state = {
@@ -392,10 +430,9 @@
           els.linesEditor.appendChild(row);
         });
 
-        els.sealedBadge.textContent = state.sealed ? "معتمد نهائيًا" : "";
+        els.sheetFooter.style.opacity = state.sealed ? "1" : "0.75";
       }
 
-      // تحويل الأرقام للعربية مع الحفاظ على ترتيب LTR في رقم الملف
       els.fileNumber.addEventListener("input", () => {
         const pos = els.fileNumber.selectionStart;
         const formatted = toArabicDigits(toLatinDigits(els.fileNumber.value));
@@ -409,7 +446,6 @@
       els.ownerName.addEventListener("input", () => { saveState(); render(); });
       els.regionName.addEventListener("input", () => { saveState(); render(); });
 
-      // تسجيل صوتي مستمر للبنود (لا يتوقف إلا بالضغط على إيقاف التسجيل)
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       let recognition = null;
       let listening = false;
@@ -438,24 +474,17 @@
         recognition.onresult = (event) => {
           let finalChunk = "";
           for (let i = event.resultIndex; i < event.results.length; i++) {
-            if (event.results[i].isFinal) {
-              finalChunk += event.results[i][0].transcript + " ";
-            }
+            if (event.results[i].isFinal) finalChunk += event.results[i][0].transcript + " ";
           }
           if (finalChunk.trim()) {
             const sep = els.lineInput.value && !els.lineInput.value.endsWith(" ") ? " " : "";
             els.lineInput.value += sep + toArabicDigits(finalChunk.trim());
           }
         };
-        recognition.onerror = (e) => {
-          els.statusText.textContent = "تنبيه صوتي: " + e.error;
-        };
+        recognition.onerror = (e) => { els.statusText.textContent = "تنبيه صوتي: " + e.error; };
         recognition.onend = () => {
-          if (!manualStop) {
-            try { recognition.start(); } catch (_) { setMicUi(false); }
-          } else {
-            setMicUi(false);
-          }
+          if (!manualStop) { try { recognition.start(); } catch (_) { setMicUi(false); } }
+          else { setMicUi(false); }
         };
         recognition.start();
       }
@@ -470,7 +499,6 @@
         }
       });
 
-      // إملاء رقم الملف صوتيًا من اليسار لليمين (LTR)
       els.voiceFileBtn.addEventListener("click", () => {
         if (!SpeechRec) {
           els.statusText.textContent = "الإملاء الصوتي غير متاح هنا.";
@@ -493,10 +521,7 @@
 
       els.saveLineBtn.addEventListener("click", () => {
         const txt = toArabicDigits(els.lineInput.value.trim());
-        if (!txt) {
-          els.statusText.textContent = "اكتب أو انطق السطر أولًا.";
-          return;
-        }
+        if (!txt) { els.statusText.textContent = "اكتب أو انطق السطر أولًا."; return; }
         state.lines.push(txt);
         els.lineInput.value = "";
         saveState();
@@ -531,7 +556,6 @@
         els.statusText.textContent = "تم فتح ملف جديد.";
       });
 
-      // حفظ الملفات عبر جسر الأندرويد أولًا
       function saveFileToDevice(fileName, mimeType, base64Data) {
         if (window.TaaliaBridge && typeof window.TaaliaBridge.saveBase64File === "function") {
           window.TaaliaBridge.saveBase64File(fileName, mimeType, base64Data);
@@ -556,93 +580,216 @@
         return btoa(bin);
       }
 
-      function renderSheetCanvas() {
+      function drawWrappedRtlText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = String(text || "").split(/\s+/);
+        let line = "";
+        let curY = y;
+        for (let i = 0; i < words.length; i++) {
+          const test = line ? line + " " + words[i] : words[i];
+          if (ctx.measureText(test).width > maxWidth && line) {
+            ctx.fillText(line, x, curY);
+            line = words[i];
+            curY += lineHeight;
+          } else {
+            line = test;
+          }
+        }
+        if (line) ctx.fillText(line, x, curY);
+        return curY + lineHeight;
+      }
+
+      // تقسيم البنود إلى صفحات بحيث يظهر الذيل في الصفحة الأخيرة فقط
+      function buildPageCanvases() {
         saveState();
         const w = 1240;
         const h = 1754;
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, w, h);
-
-        // علامة مائية قطرية رفيعة وشفافة جدًا
-        ctx.save();
-        ctx.translate(w / 2, h / 2);
-        ctx.rotate(-32 * Math.PI / 180);
-        ctx.fillStyle = "rgba(17, 24, 39, 0.045)";
-        ctx.font = "300 22px sans-serif";
-        ctx.textAlign = "center";
-        for (let y = -h; y <= h; y += 140) {
-          for (let x = -w; x <= w; x += 580) {
-            ctx.fillText(WATERMARK_TEXT, x, y);
+        const linesPerPage = 20;
+        const chunks = [];
+        if (state.lines.length === 0) {
+          chunks.push([]);
+        } else {
+          for (let i = 0; i < state.lines.length; i += linesPerPage) {
+            chunks.push(state.lines.slice(i, i + linesPerPage));
           }
         }
-        ctx.restore();
 
-        ctx.fillStyle = "#111827";
-        ctx.direction = "rtl";
-        ctx.textAlign = "right";
-        ctx.font = "bold 34px sans-serif";
-        ctx.fillText("تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥ - اعضاء اللجنة", w - 70, 100);
+        return chunks.map((chunk, pageIdx) => {
+          const isLastPage = pageIdx === chunks.length - 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
 
-        ctx.font = "26px sans-serif";
-        ctx.fillText(els.viewMeta.textContent, w - 70, 165);
-        ctx.fillText(`التاريخ: ${els.viewDate.textContent}`, 310, 165);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
 
-        let yPos = 240;
-        ctx.font = "28px sans-serif";
-        state.lines.forEach((line, i) => {
-          const numAr = toArabicDigits(i + 1);
-          ctx.fillText(`${numAr}- ${toArabicDigits(line)}`, w - 70, yPos);
-          yPos += 50;
+          // علامة مائية قطرية رفيعة وشفافة جدًا
+          ctx.save();
+          ctx.translate(w / 2, h / 2);
+          ctx.rotate(-32 * Math.PI / 180);
+          ctx.fillStyle = "rgba(17, 24, 39, 0.038)";
+          ctx.font = "300 22px sans-serif";
+          ctx.textAlign = "center";
+          for (let y = -h; y <= h; y += 140) {
+            for (let x = -w; x <= w; x += 580) {
+              ctx.fillText(WATERMARK_TEXT, x, y);
+            }
+          }
+          ctx.restore();
+
+          // رأس الصفحة (خلفية رصاصي فاتح)
+          ctx.fillStyle = "#e5e7eb";
+          ctx.fillRect(0, 0, w, 92);
+          ctx.strokeStyle = "#9ca3af";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 92);
+          ctx.lineTo(w, 92);
+          ctx.stroke();
+
+          ctx.fillStyle = "#1f2937";
+          ctx.direction = "rtl";
+          ctx.textAlign = "right";
+          ctx.font = "bold 32px sans-serif";
+          ctx.fillText("لجنة ٢٥٢٢ لسنة ٢٠٢٥", w - 56, 58);
+
+          ctx.textAlign = "left";
+          ctx.font = "23px sans-serif";
+          ctx.fillText(els.viewDate.textContent, 56, 56);
+
+          // جزء البيانات أسفل الرأس
+          ctx.fillStyle = "#f9fafb";
+          ctx.fillRect(0, 94, w, 74);
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, 168);
+          ctx.lineTo(w, 168);
+          ctx.stroke();
+
+          ctx.fillStyle = "#111827";
+          ctx.textAlign = "right";
+          ctx.font = "bold 25px sans-serif";
+          ctx.fillText(els.viewMeta.textContent, w - 56, 140);
+
+          // أرقام التعلية
+          let yPos = 228;
+          ctx.font = "27px sans-serif";
+          chunk.forEach((line, i) => {
+            const globalIdx = pageIdx * linesPerPage + i + 1;
+            const numAr = toArabicDigits(globalIdx);
+            yPos = drawWrappedRtlText(ctx, `${numAr}- ${toArabicDigits(line)}`, w - 56, yPos, w - 112, 48);
+          });
+
+          // الذيل في الصفحة الأخيرة فقط بخلفية رصاصي فاتح
+          if (isLastPage) {
+            const footH = 190;
+            const footY = h - footH;
+            ctx.fillStyle = "#e5e7eb";
+            ctx.fillRect(0, footY, w, footH);
+            ctx.strokeStyle = "#9ca3af";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, footY);
+            ctx.lineTo(w, footY);
+            ctx.stroke();
+
+            ctx.fillStyle = "#111827";
+            ctx.textAlign = "right";
+            ctx.font = "bold 23px sans-serif";
+            drawWrappedRtlText(ctx, CLOSING_SENTENCE, w - 56, footY + 46, w - 112, 36);
+
+            ctx.font = "bold 26px sans-serif";
+            ctx.fillText("توقيع", w - 56, footY + 148);
+            ctx.strokeStyle = "#4b5563";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(w - 150, footY + 154);
+            ctx.lineTo(w - 430, footY + 154);
+            ctx.stroke();
+          }
+
+          return canvas;
         });
-
-        const footY = h - 220;
-        ctx.font = "24px sans-serif";
-        ctx.fillText(CLOSING_SENTENCE, w - 70, footY);
-        ctx.font = "bold 26px sans-serif";
-        ctx.fillText("توقيع: ________________________________________", w - 70, footY + 75);
-        if (state.sealed) ctx.fillText("معتمد نهائيًا", 260, footY + 75);
-
-        return canvas;
       }
 
       async function buildPageImages() {
-        const canvas = renderSheetCanvas();
-        const dataUrl = canvas.toDataURL("image/png");
-        const base64 = dataUrl.split(",")[1];
-        const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-        const blob = new Blob([bytes], { type: "image/png" });
+        const canvases = buildPageCanvases();
         const safeRef = toLatinDigits(state.fileNumber || "ملف").replace(/[\\/:*?"<>|]/g, "_");
-        const fileName = `تعلية_${safeRef}.png`;
-        generatedBlobs = [{ blob, fileName, base64, dataUrl }];
+        generatedBlobs = canvases.map((canvas, idx) => {
+          const dataUrl = canvas.toDataURL("image/png");
+          const base64 = dataUrl.split(",")[1];
+          const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+          const blob = new Blob([bytes], { type: "image/png" });
+          const suffix = canvases.length > 1 ? `_ص${toArabicDigits(idx + 1)}` : "";
+          return { blob, fileName: `تعلية_${safeRef}${suffix}.png`, base64, dataUrl };
+        });
         return generatedBlobs;
       }
 
       els.exportPngBtn.addEventListener("click", async () => {
         const imgs = await buildPageImages();
-        const item = imgs[0];
-        saveFileToDevice(item.fileName, "image/png", item.base64);
-        els.thumbs.innerHTML = `<img src="${item.dataUrl}" alt="${escapeHtml(item.fileName)}" />`;
+        imgs.forEach((item) => saveFileToDevice(item.fileName, "image/png", item.base64));
+        els.thumbs.innerHTML = imgs.map(it => `<img src="${it.dataUrl}" alt="${escapeHtml(it.fileName)}" />`).join("");
       });
 
       els.exportPdfBtn.addEventListener("click", () => {
-        const canvas = renderSheetCanvas();
-        const imgData = canvas.toDataURL("image/jpeg", 0.92).split(",")[1];
-        const imgBytes = Uint8Array.from(atob(imgData), c => c.charCodeAt(0));
+        const canvases = buildPageCanvases();
+        const pages = canvases.map(canvas => {
+          const imgData = canvas.toDataURL("image/jpeg", 0.92).split(",")[1];
+          return {
+            bytes: Uint8Array.from(atob(imgData), c => c.charCodeAt(0)),
+            width: canvas.width,
+            height: canvas.height
+          };
+        });
 
-        const hdr = `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >> endobj\n4 0 obj << /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /BitsPerComponent 8 /Width ${canvas.width} /Height ${canvas.height} /Filter /DCTDecode /Length ${imgBytes.length} >> stream\n`;
-        const mid = `\nendstream\nendobj\n5 0 obj << /Length 44 >> stream\nq 595 0 0 842 0 0 cm /Im0 Do Q\nendstream\nendobj\ntrailer << /Root 1 0 R >>\n%%EOF`;
+        const parts = [];
+        const offsets = [0];
+        let totalLen = 0;
+        const enc = new TextEncoder();
+        const pushStr = (s) => { const b = enc.encode(s); parts.push(b); totalLen += b.length; };
 
-        const p1 = new TextEncoder().encode(hdr);
-        const p2 = new TextEncoder().encode(mid);
-        const out = new Uint8Array(p1.length + imgBytes.length + p2.length);
-        out.set(p1, 0);
-        out.set(imgBytes, p1.length);
-        out.set(p2, p1.length + imgBytes.length);
+        pushStr("%PDF-1.4\n");
+        const pageCount = pages.length;
+        const pageObjIds = pages.map((_, i) => 3 + i * 3);
+        const kidsStr = pageObjIds.map(id => `${id} 0 R`).join(" ");
+
+        offsets.push(totalLen);
+        pushStr(`1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n`);
+        offsets.push(totalLen);
+        pushStr(`2 0 obj << /Type /Pages /Kids [${kidsStr}] /Count ${pageCount} >> endobj\n`);
+
+        pages.forEach((pg, i) => {
+          const pageId = 3 + i * 3;
+          const imgId = pageId + 1;
+          const contentId = pageId + 2;
+          const content = `q 595 0 0 842 0 0 cm /Im${i} Do Q`;
+
+          offsets.push(totalLen);
+          pushStr(`${pageId} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im${i} ${imgId} 0 R >> >> /Contents ${contentId} 0 R >> endobj\n`);
+
+          offsets.push(totalLen);
+          pushStr(`${imgId} 0 obj << /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /BitsPerComponent 8 /Width ${pg.width} /Height ${pg.height} /Filter /DCTDecode /Length ${pg.bytes.length} >> stream\n`);
+          parts.push(pg.bytes);
+          totalLen += pg.bytes.length;
+          pushStr(`\nendstream\nendobj\n`);
+
+          offsets.push(totalLen);
+          pushStr(`${contentId} 0 obj << /Length ${content.length} >> stream\n${content}\nendstream\nendobj\n`);
+        });
+
+        const xrefStart = totalLen;
+        const objTotal = 2 + pageCount * 3;
+        pushStr(`xref\n0 ${objTotal + 1}\n0000000000 65535 f \n`);
+        for (let i = 1; i <= objTotal; i++) {
+          pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+        }
+        pushStr(`trailer << /Size ${objTotal + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+        const out = new Uint8Array(totalLen);
+        let pos = 0;
+        for (const b of parts) { out.set(b, pos); pos += b.length; }
 
         const safeRef = toLatinDigits(state.fileNumber || "ملف").replace(/[\\/:*?"<>|]/g, "_");
         saveFileToDevice(`تعلية_${safeRef}.pdf`, "application/pdf", bytesToBase64(out));
@@ -653,24 +800,26 @@
         const owner = escapeHtml(state.ownerName || "-");
         const regionFile = escapeHtml(state.fileNumber || state.regionName || "-");
         const rowsHtml = state.lines.map((line, i) => `<li>${toArabicDigits(i + 1)}- ${escapeHtml(toArabicDigits(line))}</li>`).join("");
-        const htmlDoc = `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥</title></head><body>
-          <h2>تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥ - اعضاء اللجنة</h2>
+        const htmlDoc = `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>لجنة ٢٥٢٢ لسنة ٢٠٢٥</title></head><body>
+          <div style="background:#e5e7eb;padding:12px;border-bottom:1.5px solid #9ca3af;font-weight:bold;">لجنة ٢٥٢٢ لسنة ٢٠٢٥</div>
           <p>الاسم: ${owner} &nbsp;&nbsp;|&nbsp;&nbsp; ${regionFile}</p>
           <ul>${rowsHtml}</ul>
-          <p>${escapeHtml(CLOSING_SENTENCE)}</p>
-          <p>توقيع: ________________________________________</p>
+          <div style="background:#e5e7eb;padding:12px;border-top:1.5px solid #9ca3af;margin-top:20px;">
+            <div>${escapeHtml(CLOSING_SENTENCE)}</div>
+            <p style="margin-top:12px;"><strong>توقيع</strong> ________________________</p>
+          </div>
         </body></html>`;
         const utf8Bytes = new TextEncoder().encode("\ufeff" + htmlDoc);
         const safeRef = toLatinDigits(state.fileNumber || "ملف").replace(/[\\/:*?"<>|]/g, "_");
         saveFileToDevice(`تعلية_${safeRef}.doc`, "application/msword", bytesToBase64(utf8Bytes));
-        els.statusText.textContent = "تم تصدير ملف Word (DOC) بتنسيق عربي RTL بالختام والتوقيع.";
+        els.statusText.textContent = "تم تصدير ملف Word (DOC) بتنسيق عربي RTL.";
       });
 
       els.shareImagesBtn.addEventListener("click", async () => {
         const imgs = generatedBlobs.length ? generatedBlobs : await buildPageImages();
         const files = imgs.map(({ blob, fileName }) => new File([blob], fileName, { type: "image/png" }));
         if (navigator.canShare && navigator.canShare({ files })) {
-          await navigator.share({ files, title: "تعلية لجنة ٢٥٢٢ لسنة ٢٠٢٥ - اعضاء اللجنة" });
+          await navigator.share({ files, title: "لجنة ٢٥٢٢ لسنة ٢٠٢٥" });
         } else {
           els.thumbs.innerHTML = imgs.map(it => `<img src="${it.dataUrl}" alt="${escapeHtml(it.fileName)}" />`).join("");
           els.statusText.textContent = "المشاركة المباشرة غير مدعومة هنا؛ تم عرض الصور للتحميل.";
