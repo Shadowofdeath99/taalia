@@ -633,7 +633,119 @@
       const imgs = await buildPageImages();
       const win = window.open("", "_blank");
       const imgTags = imgs.map(({ blob }) => `<img src="${URL.createObjectURL(blob)}" style="width:100%;height:auto;page-break-after:always;display:block;" />`).join("");
-      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><title>PDF - لجنة 2522</title></head><body style="margin:0">${imgTags}<script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><title>PDF - لجنة 2522</title></head><body style="margin:0">${imgTags}<script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script>
+/* TAALIA_2522_ENHANCEMENTS_V1 */
+<style>
+  .taalia-watermark-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    overflow: hidden;
+    opacity: 0.045;
+  }
+  .taalia-watermark-grid {
+    position: absolute;
+    width: 220%;
+    height: 220%;
+    left: -60%;
+    top: -60%;
+    transform: rotate(-32deg);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px 36px;
+    align-content: center;
+    justify-items: center;
+  }
+  .taalia-watermark-item {
+    font-weight: 300;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    color: #1f2937;
+    white-space: nowrap;
+    user-select: none;
+  }
+  @media print {
+    .taalia-watermark-layer {
+      position: fixed;
+      opacity: 0.05;
+    }
+  }
+</style>
+<script>
+(function() {
+  const ARABIC_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  const WATERMARK_TEXT = 'لجنة تعلية جهاز حماية أملاك الدولة بالقرار رقم ٢٥٢٢ لسنة ٢٠٢٥';
+
+  window.toArabicDigits = function(val) {
+    return String(val ?? '').replace(/[0-9]/g, d => ARABIC_DIGITS[Number(d)]);
+  };
+
+  window.normalizeVoiceNumberLTR = function(spokenText) {
+    const digitsOnly = String(spokenText || '').replace(/[^0-9٠-٩]/g, '').replace(/[٠-٩]/g, d => String(ARABIC_DIGITS.indexOf(d)));
+    return window.toArabicDigits(digitsOnly);
+  };
+
+  function ensureWatermark() {
+    if (document.querySelector('.taalia-watermark-layer')) return;
+    const layer = document.createElement('div');
+    layer.className = 'taalia-watermark-layer';
+    const grid = document.createElement('div');
+    grid.className = 'taalia-watermark-grid';
+    for (let i = 0; i < 24; i++) {
+      const item = document.createElement('div');
+      item.className = 'taalia-watermark-item';
+      item.textContent = WATERMARK_TEXT;
+      grid.appendChild(item);
+    }
+    layer.appendChild(grid);
+    document.body.appendChild(layer);
+  }
+
+  function convertVisibleArabicNumbers() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || ['SCRIPT','STYLE','TEXTAREA','INPUT'].includes(parent.tagName)) continue;
+      const converted = node.nodeValue.replace(/[0-9]/g, d => ARABIC_DIGITS[Number(d)]);
+      if (converted !== node.nodeValue) node.nodeValue = converted;
+    }
+    document.querySelectorAll('input[type="text"], textarea').forEach(el => {
+      if (el.dataset.taaliaNumBound) return;
+      el.dataset.taaliaNumBound = '1';
+      el.addEventListener('input', () => {
+        const pos = el.selectionStart;
+        const next = window.toArabicDigits(el.value);
+        if (next !== el.value) {
+          el.value = next;
+          if (pos !== null) el.setSelectionRange(pos, pos);
+        }
+      });
+    });
+  }
+
+  // ربط حفظ الملفات بجسر الأندرويد (PNG / PDF / DOC)
+  const origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    if (window.TaaliaBridge && this.href && this.href.startsWith('data:')) {
+      const fname = this.download || 'taalia_2522_export';
+      const mime = (this.href.match(/^data:([^;]+)/) || [])[1] || 'application/octet-stream';
+      window.TaaliaBridge.saveBase64File(fname, mime, this.href);
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    ensureWatermark();
+    convertVisibleArabicNumbers();
+    new MutationObserver(() => convertVisibleArabicNumbers()).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+})();
+</script>
+
+</body></html>`);
       win.document.close();
     });
 
@@ -672,7 +784,119 @@
             ${esc(CLOSING_SENTENCE)}
             <div style="margin-top:24px;">توقيع: ________________________________________</div>
           </div>
-        </body>
+        
+/* TAALIA_2522_ENHANCEMENTS_V1 */
+<style>
+  .taalia-watermark-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    overflow: hidden;
+    opacity: 0.045;
+  }
+  .taalia-watermark-grid {
+    position: absolute;
+    width: 220%;
+    height: 220%;
+    left: -60%;
+    top: -60%;
+    transform: rotate(-32deg);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px 36px;
+    align-content: center;
+    justify-items: center;
+  }
+  .taalia-watermark-item {
+    font-weight: 300;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    color: #1f2937;
+    white-space: nowrap;
+    user-select: none;
+  }
+  @media print {
+    .taalia-watermark-layer {
+      position: fixed;
+      opacity: 0.05;
+    }
+  }
+</style>
+<script>
+(function() {
+  const ARABIC_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  const WATERMARK_TEXT = 'لجنة تعلية جهاز حماية أملاك الدولة بالقرار رقم ٢٥٢٢ لسنة ٢٠٢٥';
+
+  window.toArabicDigits = function(val) {
+    return String(val ?? '').replace(/[0-9]/g, d => ARABIC_DIGITS[Number(d)]);
+  };
+
+  window.normalizeVoiceNumberLTR = function(spokenText) {
+    const digitsOnly = String(spokenText || '').replace(/[^0-9٠-٩]/g, '').replace(/[٠-٩]/g, d => String(ARABIC_DIGITS.indexOf(d)));
+    return window.toArabicDigits(digitsOnly);
+  };
+
+  function ensureWatermark() {
+    if (document.querySelector('.taalia-watermark-layer')) return;
+    const layer = document.createElement('div');
+    layer.className = 'taalia-watermark-layer';
+    const grid = document.createElement('div');
+    grid.className = 'taalia-watermark-grid';
+    for (let i = 0; i < 24; i++) {
+      const item = document.createElement('div');
+      item.className = 'taalia-watermark-item';
+      item.textContent = WATERMARK_TEXT;
+      grid.appendChild(item);
+    }
+    layer.appendChild(grid);
+    document.body.appendChild(layer);
+  }
+
+  function convertVisibleArabicNumbers() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || ['SCRIPT','STYLE','TEXTAREA','INPUT'].includes(parent.tagName)) continue;
+      const converted = node.nodeValue.replace(/[0-9]/g, d => ARABIC_DIGITS[Number(d)]);
+      if (converted !== node.nodeValue) node.nodeValue = converted;
+    }
+    document.querySelectorAll('input[type="text"], textarea').forEach(el => {
+      if (el.dataset.taaliaNumBound) return;
+      el.dataset.taaliaNumBound = '1';
+      el.addEventListener('input', () => {
+        const pos = el.selectionStart;
+        const next = window.toArabicDigits(el.value);
+        if (next !== el.value) {
+          el.value = next;
+          if (pos !== null) el.setSelectionRange(pos, pos);
+        }
+      });
+    });
+  }
+
+  // ربط حفظ الملفات بجسر الأندرويد (PNG / PDF / DOC)
+  const origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    if (window.TaaliaBridge && this.href && this.href.startsWith('data:')) {
+      const fname = this.download || 'taalia_2522_export';
+      const mime = (this.href.match(/^data:([^;]+)/) || [])[1] || 'application/octet-stream';
+      window.TaaliaBridge.saveBase64File(fname, mime, this.href);
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    ensureWatermark();
+    convertVisibleArabicNumbers();
+    new MutationObserver(() => convertVisibleArabicNumbers()).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+})();
+</script>
+
+</body>
         </html>
       `;
 
@@ -698,5 +922,117 @@
     loadState();
     render();
   </script>
+
+/* TAALIA_2522_ENHANCEMENTS_V1 */
+<style>
+  .taalia-watermark-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    overflow: hidden;
+    opacity: 0.045;
+  }
+  .taalia-watermark-grid {
+    position: absolute;
+    width: 220%;
+    height: 220%;
+    left: -60%;
+    top: -60%;
+    transform: rotate(-32deg);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px 36px;
+    align-content: center;
+    justify-items: center;
+  }
+  .taalia-watermark-item {
+    font-weight: 300;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    color: #1f2937;
+    white-space: nowrap;
+    user-select: none;
+  }
+  @media print {
+    .taalia-watermark-layer {
+      position: fixed;
+      opacity: 0.05;
+    }
+  }
+</style>
+<script>
+(function() {
+  const ARABIC_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  const WATERMARK_TEXT = 'لجنة تعلية جهاز حماية أملاك الدولة بالقرار رقم ٢٥٢٢ لسنة ٢٠٢٥';
+
+  window.toArabicDigits = function(val) {
+    return String(val ?? '').replace(/[0-9]/g, d => ARABIC_DIGITS[Number(d)]);
+  };
+
+  window.normalizeVoiceNumberLTR = function(spokenText) {
+    const digitsOnly = String(spokenText || '').replace(/[^0-9٠-٩]/g, '').replace(/[٠-٩]/g, d => String(ARABIC_DIGITS.indexOf(d)));
+    return window.toArabicDigits(digitsOnly);
+  };
+
+  function ensureWatermark() {
+    if (document.querySelector('.taalia-watermark-layer')) return;
+    const layer = document.createElement('div');
+    layer.className = 'taalia-watermark-layer';
+    const grid = document.createElement('div');
+    grid.className = 'taalia-watermark-grid';
+    for (let i = 0; i < 24; i++) {
+      const item = document.createElement('div');
+      item.className = 'taalia-watermark-item';
+      item.textContent = WATERMARK_TEXT;
+      grid.appendChild(item);
+    }
+    layer.appendChild(grid);
+    document.body.appendChild(layer);
+  }
+
+  function convertVisibleArabicNumbers() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || ['SCRIPT','STYLE','TEXTAREA','INPUT'].includes(parent.tagName)) continue;
+      const converted = node.nodeValue.replace(/[0-9]/g, d => ARABIC_DIGITS[Number(d)]);
+      if (converted !== node.nodeValue) node.nodeValue = converted;
+    }
+    document.querySelectorAll('input[type="text"], textarea').forEach(el => {
+      if (el.dataset.taaliaNumBound) return;
+      el.dataset.taaliaNumBound = '1';
+      el.addEventListener('input', () => {
+        const pos = el.selectionStart;
+        const next = window.toArabicDigits(el.value);
+        if (next !== el.value) {
+          el.value = next;
+          if (pos !== null) el.setSelectionRange(pos, pos);
+        }
+      });
+    });
+  }
+
+  // ربط حفظ الملفات بجسر الأندرويد (PNG / PDF / DOC)
+  const origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    if (window.TaaliaBridge && this.href && this.href.startsWith('data:')) {
+      const fname = this.download || 'taalia_2522_export';
+      const mime = (this.href.match(/^data:([^;]+)/) || [])[1] || 'application/octet-stream';
+      window.TaaliaBridge.saveBase64File(fname, mime, this.href);
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    ensureWatermark();
+    convertVisibleArabicNumbers();
+    new MutationObserver(() => convertVisibleArabicNumbers()).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+})();
+</script>
+
 </body>
 </html>
