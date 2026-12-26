@@ -24,10 +24,26 @@ android {
         }
     }
 
+        signingConfigs {
+        release {
+            storeFile file(System.getenv("TAALIA_KEYSTORE") ?: "${System.getProperty('user.home')}/taalia-release.jks")
+            storePassword System.getenv("TAALIA_STORE_PASS") ?: ""
+            keyAlias System.getenv("TAALIA_KEY_ALIAS") ?: "taalia_v2_key"
+            keyPassword System.getenv("TAALIA_KEY_PASS") ?: ""
+        }
+    }
+
     buildTypes {
         release {
+            minifyEnabled true
+            shrinkResources true
+            signingConfig signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
             minifyEnabled false
         }
+    }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
