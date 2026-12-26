@@ -292,6 +292,11 @@
         <button type="button" class="act sec" id="exportWordBtn">حفظ Word قابل للتعديل</button>
         <button type="button" class="act ghost" id="shareBtn">مشاركة</button>
         <button type="button" class="act ghost" id="printBtn">طباعة</button>
+
+        <button type="button" class="act" id="compileDayPdfBtn">📚 تجميع PDF اليوم</button>
+        <button type="button" class="act sec" id="sendWaBtn">📲 إرسال PDF للواتساب</button>
+        <button type="button" class="act ghost" id="adminMergeBtn">🔐 دمج الفريق (PIN)</button>
+
       </div>
     </section>
   </div>
@@ -696,7 +701,23 @@
             <p><strong>توقيع</strong> ________________________</p>
             <small>${esc(fileFooterLabel(1, 1))}</small>
           </div>
-        </body></html>`;
+        
+    <div id="adminMergeModal" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.55);align-items:center;justify-content:center;padding:14px;">
+      <div style="background:#fff;border-radius:12px;padding:16px;max-width:460px;width:100%;display:grid;gap:10px;border:1px solid #cbd5e1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>دمج ملفات PDF للفريق (وضع المشرف)</strong>
+          <button type="button" class="voice-mini" id="closeAdminBtn">✕</button>
+        </div>
+        <input id="teamPdfInput" type="file" accept="application/pdf" multiple />
+        <div id="teamPdfCount" style="font-size:12.5px;color:#4b5563;">لم يتم اختيار ملفات بعد</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="act" id="mergeTeamPdfsBtn">🖨️ دمج الكل وطباعة</button>
+          <button type="button" class="act sec" id="downloadMergedTeamBtn">💾 حفظ PDF المجمع</button>
+        </div>
+      </div>
+    </div>
+
+</body></html>`;
         const bytes = new TextEncoder().encode("\ufeff" + docHtml);
         const safe = toEn(state.fileNo || "ملف").replace(/[\\/:*?"<>|]/g, "_");
         saveFile(`تعلية_${safe}.doc`, "application/msword", bytesToB64(bytes));
@@ -712,6 +733,143 @@
       });
 
       document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+      
+      const ADMIN_PIN = "2522619";
+      const WA_PHONE = "201288533211";
+      const DAY_LOG_KEY = "taalia_v2_day_pdfs";
+      let mergedTeamBlobUrl = null;
+
+      function loadDayLog() {
+        try { return JSON.parse(localStorage.getItem(DAY_LOG_KEY) || "[]"); } catch (_) { return []; }
+      }
+      function pushDayLog(entry) {
+        const list = loadDayLog();
+        list.push(entry);
+        localStorage.setItem(DAY_LOG_KEY, JSON.stringify(list.slice(-100)));
+      }
+
+      // تسجيل كل ملف PDF يتم تصديره في سجل اليوم
+      const origSaveFile = saveFile;
+      saveFile = function (name, mime, b64) {
+        if (mime === "application/pdf") {
+          pushDayLog({ name, fileNo: state.fileNo || "", owner: state.owner || "", at: Date.now() });
+        }
+        return origSaveFile(name, mime, b64);
+      };
+
+      document.getElementById("compileDayPdfBtn")?.addEventListener("click", () => {
+        const log = loadDayLog();
+        const safeOwner = (state.owner || "عضو").replace(/[\\/:*?"<>|\s]+/g, "_");
+        const canvases = buildCanvases();
+        const pages = canvases.map(c => {
+          const b = Uint8Array.from(atob(c.toDataURL("image/jpeg", 0.92).split(",")[1]), ch => ch.charCodeAt(0));
+          return { b, w: c.width, h: c.height };
+        });
+        const enc = new TextEncoder(), parts = [], offsets = [0];
+        let total = 0;
+        const push = (s) => { const u = enc.encode(s); parts.push(u); total += u.length; };
+        push("%PDF-1.4\n");
+        const kids = pages.map((_, i) => `${3 + i * 3} 0 R`).join(" ");
+        offsets.push(total); push("1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n");
+        offsets.push(total); push(`2 0 obj << /Type /Pages /Kids [${kids}] /Count ${pages.length} >> endobj\n`);
+        pages.forEach((p, i) => {
+          const pid = 3 + i * 3, iid = pid + 1, cid = pid + 2, cnt = `q 595 0 0 842 0 0 cm /Im${i} Do Q`;
+          offsets.push(total); push(`${pid} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im${i} ${iid} 0 R >> >> /Contents ${cid} 0 R >> endobj\n`);
+          offsets.push(total); push(`${iid} 0 obj << /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /BitsPerComponent 8 /Width ${p.w} /Height ${p.h} /Filter /DCTDecode /Length ${p.b.length} >> stream\n`);
+          parts.push(p.b); total += p.b.length;
+          push("\nendstream\nendobj\n");
+          offsets.push(total); push(`${cid} 0 obj << /Length ${cnt.length} >> stream\n${cnt}\nendstream\nendobj\n`);
+        });
+        const xref = total, objN = 2 + pages.length * 3;
+        push(`xref\n0 ${objN + 1}\n0000000000 65535 f \n`);
+        for (let i = 1; i <= objN; i++) push(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+        push(`trailer << /Size ${objN + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+        const out = new Uint8Array(total); let pos = 0;
+        for (const u of parts) { out.set(u, pos); pos += u.length; }
+        const outName = `تعلية_اليوم_${safeOwner}_${toAr(Math.max(1, log.length))}.pdf`;
+        origSaveFile(outName, "application/pdf", bytesToB64(out));
+        setStatus(`تم تجميع PDF اليوم (${outName}) — جاهز للإرسال`);
+      });
+
+      document.getElementById("sendWaBtn")?.addEventListener("click", async () => {
+        const log = loadDayLog();
+        const msg = encodeURIComponent(
+          `ملفات تعلية اليوم — الاسم: ${state.owner || "-"} | عدد الملفات المسجلة: ${toAr(Math.max(1, log.length))}`
+        );
+        if (window.TaaliaBridge && typeof window.TaaliaBridge.shareLastPdfToWhatsApp === "function") {
+          window.TaaliaBridge.shareLastPdfToWhatsApp(WA_PHONE, decodeURIComponent(msg));
+          return;
+        }
+        window.open(`https://wa.me/${WA_PHONE}?text=${msg}`, "_blank");
+        setStatus("تم فتح واتساب على 01288533211 — أرفق ملف PDF المجمع");
+      });
+
+      const adminModal = document.getElementById("adminMergeModal");
+      document.getElementById("adminMergeBtn")?.addEventListener("click", () => {
+        const pin = prompt("أدخل الرقم السري الخاص بالمشرف:");
+        if (pin !== ADMIN_PIN) {
+          setStatus("الرقم السري غير صحيح.");
+          return;
+        }
+        adminModal.style.display = "flex";
+      });
+      document.getElementById("closeAdminBtn")?.addEventListener("click", () => {
+        adminModal.style.display = "none";
+      });
+
+      const teamInput = document.getElementById("teamPdfInput");
+      teamInput?.addEventListener("change", () => {
+        const n = teamInput.files ? teamInput.files.length : 0;
+        document.getElementById("teamPdfCount").textContent = `تم اختيار ${toAr(n)} ملف PDF`;
+      });
+
+      async function buildMergedTeamPdfBytes() {
+        const files = Array.from(teamInput?.files || []);
+        if (!files.length) return null;
+        if (window.TaaliaBridge && typeof window.TaaliaBridge.mergePdfFilesBase64 === "function") {
+          const encoded = [];
+          for (const f of files) {
+            const buf = await f.arrayBuffer();
+            encoded.push(bytesToB64(new Uint8Array(buf)));
+          }
+          const mergedB64 = window.TaaliaBridge.mergePdfFilesBase64(JSON.stringify(encoded));
+          return Uint8Array.from(atob(mergedB64), ch => ch.charCodeAt(0));
+        }
+        // بديل احتياطي: دمج ثنائي بسيط في حال عدم توفر الجسر الأصلي
+        const chunks = [];
+        for (const f of files) chunks.push(new Uint8Array(await f.arrayBuffer()));
+        const totalLen = chunks.reduce((a, b) => a + b.length, 0);
+        const merged = new Uint8Array(totalLen);
+        let off = 0;
+        for (const c of chunks) { merged.set(c, off); off += c.length; }
+        return merged;
+      }
+
+      document.getElementById("downloadMergedTeamBtn")?.addEventListener("click", async () => {
+        const bytes = await buildMergedTeamPdfBytes();
+        if (!bytes) return setStatus("اختر ملفات PDF أولًا.");
+        const name = `تعلية_الفريق_مجمع_${toEn(state.year || "2026")}.pdf`;
+        origSaveFile(name, "application/pdf", bytesToB64(bytes));
+        mergedTeamBlobUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+        setStatus("تم حفظ PDF المجمع للفريق.");
+      });
+
+      document.getElementById("mergeTeamPdfsBtn")?.addEventListener("click", async () => {
+        const bytes = await buildMergedTeamPdfBytes();
+        if (!bytes) return setStatus("اختر ملفات PDF أولًا.");
+        const b64 = bytesToB64(bytes);
+        const name = `تعلية_الفريق_مجمع_${toEn(state.year || "2026")}.pdf`;
+        origSaveFile(name, "application/pdf", b64);
+        if (window.TaaliaBridge && typeof window.TaaliaBridge.printBase64Pdf === "function") {
+          window.TaaliaBridge.printBase64Pdf(name, b64);
+        } else {
+          const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+          window.open(url, "_blank");
+          window.print();
+        }
+        setStatus("تم دمج ملفات الفريق وإرسال أمر الطباعة.");
+      });
 
       loadState(); render();
     })();
