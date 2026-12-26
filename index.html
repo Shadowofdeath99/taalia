@@ -137,7 +137,7 @@
       gap: 10px;
       min-height: 0;
     }
-    .notes-split textarea { height: 100%; resize: none; }
+    .notes-split textarea { unicode-bidi: plaintext; height: 100%; resize: none; }
     .lines-list {
       border: 1px solid var(--line);
       border-radius: 8px;
@@ -328,6 +328,15 @@
         return null;
       }
 
+      function isolateDateInText(text) {
+        const s = toAr(String(text || ""));
+        return s.replace(/(?:\d|[٠-٩]){1,2}[\/\-](?:\d|[٠-٩]){1,2}[\/\-](?:\d|[٠-٩]){2,4}/g, (m) => {
+          const parts = m.split(/[\/\-]/);
+          const norm = parts.map((x, idx) => idx < 2 ? toAr(toEn(x).padStart(2, "0")) : toAr(x)).join("/");
+          return "\u2066" + norm + "\u2069";
+        });
+      }
+
       function formatArabicDateInput(raw) {
         const parsed = normalizeDateParts(raw);
         return parsed ? parsed.formatted : toAr(raw);
@@ -405,13 +414,13 @@
         state.lines.forEach((line, idx) => {
           const n = toAr(idx + 1);
           const li = document.createElement("li");
-          li.textContent = `${n}- ${toAr(line)}`;
+          li.textContent = `${n}- ${isolateDateInText(line)}`;
           els.viewLines.appendChild(li);
 
           const row = document.createElement("div");
           row.className = "line-item";
           const sp = document.createElement("span");
-          sp.textContent = `${n}- ${toAr(line)}`;
+          sp.textContent = `${n}- ${isolateDateInText(line)}`;
           const editBtn = document.createElement("button");
           editBtn.type = "button";
           editBtn.className = "voice-mini";
@@ -613,7 +622,7 @@
           // بنود
           let yPos = 220; ctx.font = "27px sans-serif";
           chunk.forEach((line, i) => {
-            yPos = wrapRtl(ctx, `${toAr(idx * perPage + i + 1)}- ${toAr(line)}`, w - 56, yPos, w - 112, 48);
+            yPos = wrapRtl(ctx, `${toAr(idx * perPage + i + 1)}- ${isolateDateInText(line)}`, w - 56, yPos, w - 112, 48);
           });
 
           // ذيل كل صفحة (بيانات الملف + رقم الصفحة) + الختام والتوقيع في الصفحة الأخيرة فقط
