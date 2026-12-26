@@ -7,24 +7,14 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.committee2522.taalia"
+        applicationId 'com.committee2522.taalia'
         minSdk 24
         targetSdk 34
         versionCode 1
-        versionName "1.0"
+        versionName '1.0'
     }
 
-    
     signingConfigs {
-                release {
-            minifyEnabled true
-            shrinkResources true
-            signingConfig signingConfigs.release
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
-    }
-
-        signingConfigs {
         release {
             storeFile file(System.getenv("TAALIA_KEYSTORE") ?: "${System.getProperty('user.home')}/taalia-release.jks")
             storePassword System.getenv("TAALIA_STORE_PASS") ?: ""
@@ -44,16 +34,11 @@ android {
             minifyEnabled false
         }
     }
-    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-}
-
-configurations.all {
-    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
-    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
 }
 
 dependencies {
