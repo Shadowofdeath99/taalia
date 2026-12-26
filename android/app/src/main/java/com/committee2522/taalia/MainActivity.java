@@ -42,6 +42,7 @@ import java.io.FileOutputStream;
 import java.io.OutputStream;
 
 public class MainActivity extends AppCompatActivity {
+    private static File lastSavedPdfFile;
     private static final int REQ_AUDIO = 1001;
     private static final int REQ_STORAGE = 1002;
     private WebView webView;
@@ -110,7 +111,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public class TaaliaBridge {
-        private File lastSavedPdfFile;
         @JavascriptInterface
         public void saveBase64File(String fileName, String mimeType, String base64Data) {
             try {
