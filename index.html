@@ -303,6 +303,36 @@
       const WM = "لجنة تعلية جهاز حماية أملاك الدولة بالقرار رقم ٢٥٢٢ لسنة ٢٠٢٥";
       const CLOSING = "تمت التعلية بواسطة اللجنة رقم ٢٥٢٢ لسنة ٢٠٢٥ بما احتواه الأرشيف من مستندات متعلقة بهذا الملف دون أدنى مسؤولية على أعضاء اللجنة";
 
+      
+      const MONTHS_AR = {
+        "يناير": "٠١", "فبراير": "٠٢", "مارس": "٠٣", "ابريل": "٠٤", "أبريل": "٠٤",
+        "مايو": "٠٥", "يونيو": "٠٦", "يوليو": "٠٧", "اغسطس": "٠٨", "أغسطس": "٠٨",
+        "سبتمبر": "٠٩", "اكتوبر": "١٠", "أكتوبر": "١٠", "نوفمبر": "١١", "ديسمبر": "١٢"
+      };
+
+      function normalizeDateParts(raw) {
+        let s = String(raw || "").trim();
+        for (const [name, num] of Object.entries(MONTHS_AR)) {
+          s = s.replace(new RegExp(name, "g"), "/" + num + "/");
+        }
+        s = toEn(s).replace(/[^0-9/\-\s]/g, " ");
+        const parts = s.split(/[\/\-\s]+/).filter(Boolean);
+        if (parts.length >= 3) {
+          const day = toAr(parts[0].padStart(2, "0"));
+          const month = toAr(parts[1].padStart(2, "0"));
+          let yearRaw = parts[2];
+          if (yearRaw.length === 2) yearRaw = "20" + yearRaw;
+          const year = toAr(yearRaw);
+          return { day, month, year, formatted: `${day}/${month}/${year}` };
+        }
+        return null;
+      }
+
+      function formatArabicDateInput(raw) {
+        const parsed = normalizeDateParts(raw);
+        return parsed ? parsed.formatted : toAr(raw);
+      }
+
       const toAr = (v) => String(v ?? "").replace(/[0-9]/g, d => AR[Number(d)]);
       const toEn = (v) => String(v ?? "").replace(/[٠-٩]/g, d => String(AR.indexOf(d)));
       const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -367,7 +397,7 @@
         const totalPages = Math.max(1, Math.ceil(state.lines.length / 20));
         const ref = (state.region && state.fileNo) ? `${state.region} / ${state.fileNo}` : (state.fileNo || state.region || "-");
         els.viewMeta.textContent = `الاسم: ${state.owner || "-"} | ${ref}`;
-        els.viewDate.textContent = state.date;
+        els.viewDate.textContent = formatArabicDateInput(state.date);
         els.pageFooterMeta.textContent = fileFooterLabel(totalPages, totalPages);
 
         els.viewLines.innerHTML = "";
@@ -444,6 +474,10 @@
             if (mode === "file") {
               const digits = toEn(txt).replace(/[^0-9]/g, "");
               els.fileNo.value = toAr(toEn(els.fileNo.value) + digits);
+            }
+            if (mode === "date" && els.date) {
+              els.date.value = formatArabicDateInput(txt);
+              formatArabicDateInput(state.date) = els.date.value;
             }
             saveState(); render();
             setStatus("تم الإدخال الصوتي.");
@@ -569,7 +603,7 @@
           ctx.fillStyle = "#e5e7eb"; ctx.fillRect(0, 0, w, 92);
           ctx.fillStyle = "#111827"; ctx.direction = "rtl"; ctx.textAlign = "right";
           ctx.font = "bold 32px sans-serif"; ctx.fillText("لجنة ٢٥٢٢ لسنة ٢٠٢٥", w - 56, 58);
-          ctx.textAlign = "left"; ctx.font = "23px sans-serif"; ctx.fillText(state.date, 56, 56);
+          ctx.textAlign = "left"; ctx.font = "23px sans-serif"; ctx.fillText(formatArabicDateInput(state.date), 56, 56);
 
           // بيانات
           ctx.fillStyle = "#f9fafb"; ctx.fillRect(0, 92, w, 72);
