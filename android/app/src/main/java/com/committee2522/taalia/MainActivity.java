@@ -10,6 +10,20 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.webkit.DownloadListener;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.pdf.PdfDocument;
+import android.graphics.pdf.PdfRenderer;
+import android.os.ParcelFileDescriptor;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintDocumentInfo;
+import android.print.PrintManager;
+import androidx.core.content.FileProvider;
+import org.json.JSONArray;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -96,6 +110,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public class TaaliaBridge {
+        private File lastSavedPdfFile;
         @JavascriptInterface
         public void saveBase64File(String fileName, String mimeType, String base64Data) {
             try {
@@ -154,4 +169,171 @@ public class MainActivity extends AppCompatActivity {
             super.onBackPressed();
         }
     }
+
+        @JavascriptInterface
+        public void shareLastPdfToWhatsApp(String phone, String text) {
+            runOnUiThread(() -> {
+                try {
+                    File target = lastSavedPdfFile;
+                    if (target == null || !target.exists()) {
+                        File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Taalia_2522");
+                        if (dir.exists()) {
+                            File[] pdfs = dir.listFiles((d, n) -> n.toLowerCase().endsWith(".pdf"));
+                            if (pdfs != null && pdfs.length > 0) {
+                                java.util.Arrays.sort(pdfs, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+                                target = pdfs[0];
+                            }
+                        }
+                    }
+
+                    String cleanPhone = (phone == null) ? "" : phone.replaceAll("[^0-9]", "");
+                    if (cleanPhone.startsWith("0") && cleanPhone.length() == 11) {
+                        cleanPhone = "2" + cleanPhone;
+                    }
+
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("application/pdf");
+                    if (text != null && !text.isEmpty()) {
+                        send.putExtra(Intent.EXTRA_TEXT, text);
+                    }
+                    if (target != null && target.exists()) {
+                        Uri uri = FileProvider.getUriForFile(
+                            MainActivity.this,
+                            getPackageName() + ".fileprovider",
+                            target
+                        );
+                        send.putExtra(Intent.EXTRA_STREAM, uri);
+                        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    }
+                    if (!cleanPhone.isEmpty()) {
+                        send.putExtra("jid", cleanPhone + "@s.whatsapp.net");
+                    }
+
+                    Intent waIntent = new Intent(send);
+                    waIntent.setPackage("com.whatsapp");
+                    if (waIntent.resolveActivity(getPackageManager()) != null) {
+                        startActivity(waIntent);
+                    } else {
+                        startActivity(Intent.createChooser(send, "إرسال ملف PDF"));
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String mergePdfFilesBase64(String jsonArrayOfB64) {
+            try {
+                JSONArray arr = new JSONArray(jsonArrayOfB64);
+                PdfDocument outDoc = new PdfDocument();
+                int pageCounter = 1;
+
+                for (int i = 0; i < arr.length(); i++) {
+                    String b64 = arr.optString(i, "");
+                    if (b64.isEmpty()) continue;
+                    byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+
+                    File tmp = File.createTempFile("taalia_merge_" + i + "_", ".pdf", getCacheDir());
+                    try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                        fos.write(bytes);
+                    }
+
+                    try (ParcelFileDescriptor pfd = ParcelFileDescriptor.open(tmp, ParcelFileDescriptor.MODE_READ_ONLY);
+                         PdfRenderer renderer = new PdfRenderer(pfd)) {
+                        int count = renderer.getPageCount();
+                        for (int pIdx = 0; pIdx < count; pIdx++) {
+                            try (PdfRenderer.Page page = renderer.openPage(pIdx)) {
+                                int w = page.getWidth();
+                                int h = page.getHeight();
+                                Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                                bmp.eraseColor(android.graphics.Color.WHITE);
+                                page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT);
+
+                                PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(w, h, pageCounter++).create();
+                                PdfDocument.Page outPage = outDoc.startPage(pageInfo);
+                                Canvas canvas = outPage.getCanvas();
+                                canvas.drawBitmap(bmp, 0f, 0f, null);
+                                outDoc.finishPage(outPage);
+                                bmp.recycle();
+                            }
+                        }
+                    } finally {
+                        tmp.delete();
+                    }
+                }
+
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                outDoc.writeTo(baos);
+                outDoc.close();
+
+                byte[] mergedBytes = baos.toByteArray();
+                File outDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Taalia_2522");
+                if (!outDir.exists()) outDir.mkdirs();
+                File mergedFile = new File(outDir, "تعلية_الفريق_مجمع.pdf");
+                try (FileOutputStream fos = new FileOutputStream(mergedFile)) {
+                    fos.write(mergedBytes);
+                }
+                lastSavedPdfFile = mergedFile;
+                return Base64.encodeToString(mergedBytes, Base64.NO_WRAP);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void printBase64Pdf(String fileName, String base64Data) {
+            runOnUiThread(() -> {
+                try {
+                    byte[] pdfBytes = Base64.decode(base64Data, Base64.DEFAULT);
+                    File outDir = new File(getCacheDir(), "print");
+                    if (!outDir.exists()) outDir.mkdirs();
+                    File file = new File(outDir, (fileName == null || fileName.isEmpty()) ? "taalia_print.pdf" : fileName);
+                    try (FileOutputStream fos = new FileOutputStream(file)) {
+                        fos.write(pdfBytes);
+                    }
+
+                    PrintManager printManager = (PrintManager) getSystemService(PRINT_SERVICE);
+                    if (printManager == null) return;
+                    PrintDocumentAdapter adapter = new PrintDocumentAdapter() {
+                        @Override
+                        public void onLayout(PrintAttributes oldAttributes, PrintAttributes newAttributes,
+                                             android.os.CancellationSignal cancellationSignal,
+                                             LayoutResultCallback callback, android.os.Bundle extras) {
+                            if (cancellationSignal.isCanceled()) {
+                                callback.onLayoutCancelled();
+                                return;
+                            }
+                            PrintDocumentInfo info = new PrintDocumentInfo.Builder(file.getName())
+                                    .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
+                                    .setPageCount(PrintDocumentInfo.PAGE_COUNT_UNKNOWN)
+                                    .build();
+                            callback.onLayoutFinished(info, true);
+                        }
+
+                        @Override
+                        public void onWrite(android.print.PageRange[] pages, ParcelFileDescriptor destination,
+                                            android.os.CancellationSignal cancellationSignal,
+                                            WriteResultCallback callback) {
+                            try (InputStream in = new java.io.FileInputStream(file);
+                                 OutputStream out = new FileOutputStream(destination.getFileDescriptor())) {
+                                byte[] buf = new byte[8192];
+                                int len;
+                                while ((len = in.read(buf)) > 0) {
+                                    out.write(buf, 0, len);
+                                }
+                                callback.onWriteFinished(new android.print.PageRange[]{android.print.PageRange.ALL_PAGES});
+                            } catch (Exception e) {
+                                callback.onWriteFailed(e.getMessage());
+                            }
+                        }
+                    };
+                    printManager.print(file.getName(), adapter, new PrintAttributes.Builder().build());
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            });
+        }
+
 }
